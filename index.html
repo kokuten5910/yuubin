@@ -1360,7 +1360,9 @@ function logEvent(event, extra) {
    盤面は 900x600。取得に失敗したとき・外部面が無いときは内蔵面だけで遊べる。
    取得した外部面は localStorage にキャッシュし、次回はキャッシュを先に
    使って裏で更新する。壊れた面は検証で飛ばし、他の面を壊さない。
-   おさんぽ配達の外部面に木の枝スロープ（branch）が含まれていたら取り除く。 */
+   おさんぽ配達の外部面に木の枝スロープ（branch）が含まれていたら取り除く。
+   追加ボタンの押し直しなどで同じ面がシートに2行入ってしまっても、
+   同じモードで中身がまったく同じ面は1面だけ表示する（重複防止）。 */
 var BUILTIN_STAGE_COUNTS = { acorn: STAGES.length, walk: WALK_STAGES.length };
 var EXT_STAGES_CACHE_KEY = "yuubin_ext_stages_v1";
 var extStageCounts = { acorn: 0, walk: 0 };
@@ -1450,6 +1452,7 @@ function sanitizeStageDef(raw, modeKey, fallbackName) {
 }
 function sanitizeExtStages(list) {
   var out = { acorn: [], walk: [] };
+  var seen = { acorn: {}, walk: {} }; /* 同じ面の二重登録を1面にまとめる */
   if (!Array.isArray(list)) return out;
   list.slice(0, 200).forEach(function (entry) {
     try {
@@ -1462,7 +1465,11 @@ function sanitizeExtStages(list) {
         try { def = JSON.parse(def); } catch (e) { return; }
       }
       var clean = sanitizeStageDef(def, modeKey, entry.name);
-      if (clean) out[modeKey].push(clean);
+      if (!clean) return;
+      var key = JSON.stringify(clean);
+      if (seen[modeKey][key]) return; /* まったく同じ面は2面目以降を飛ばす */
+      seen[modeKey][key] = 1;
+      out[modeKey].push(clean);
     } catch (e) { /* 壊れた面は飛ばす */ }
   });
   return out;
