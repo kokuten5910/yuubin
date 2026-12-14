@@ -255,12 +255,12 @@
   @media (orientation: landscape) and (max-height: 560px) {
     body { padding-bottom: 0; }
     .wrap {
-      max-width: none; display: grid;
-      width: calc(var(--vvw) - 8px); height: calc(var(--vvh) - 8px);
-      margin: 4px auto;
-      grid-template-columns: auto minmax(210px, 1fr);
+      max-width: none; display: grid; position: relative;
+      width: var(--vvw); height: var(--vvh);
+      margin: 0;
+      grid-template-columns: auto 156px;
       grid-template-rows: auto auto minmax(0, 1fr);
-      column-gap: 8px; row-gap: 6px; align-items: start; justify-content: start;
+      column-gap: 8px; row-gap: 6px; align-items: start; justify-content: center;
       padding: calc(4px + env(safe-area-inset-top, 0px))
                calc(4px + env(safe-area-inset-right, 0px))
                calc(4px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))
@@ -274,32 +274,34 @@
     }
     .stage-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .stage-title .no { font-size: 12px; padding: 0 8px; margin-right: 4px; }
-    .head-btns { gap: 6px; grid-column: 1 / -1; }
-    .head-btns button { flex: 1; padding: 4px 6px; font-size: 13px; min-height: 32px; white-space: nowrap; }
+    .head-btns { gap: 5px; grid-column: 1 / -1; flex-wrap: wrap; }
+    .head-btns button { flex: 1; padding: 4px 5px; font-size: 12.5px; min-height: 32px; white-space: nowrap; }
     .mode-tabs, .pill-row { display: none; }
     .stage-box {
       grid-column: 1; grid-row: 1 / 4; align-self: center; min-width: 0;
+      /* 高さは見えている短辺いっぱい（上下4pxの逃げだけ残す）。
+         右列は156pxまで細くし、盤面を圧迫しない */
       width: min(
-        calc((var(--vvh) - 16px - env(safe-area-inset-top, 0px)
+        calc((var(--vvh) - 8px - env(safe-area-inset-top, 0px)
               - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))) * 1.5),
-        calc(var(--vvw) - 240px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
+        calc(var(--vvw) - 172px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
         1200px);
     }
     .tutorial { display: none; }
     .controls { grid-column: 2; grid-row: 2; flex-wrap: wrap; gap: 6px; max-width: none; }
-    #startBtn { flex: 1 1 100%; font-size: 16px; padding: 7px 10px; }
-    .controls button { flex: 1; padding: 6px 8px; font-size: 13.5px; min-height: 34px; white-space: nowrap; }
+    #startBtn { flex: 1 1 100%; font-size: 15.5px; padding: 7px 6px; }
+    .controls button { flex: 1; padding: 6px 4px; font-size: 13px; min-height: 34px; white-space: nowrap; }
     #selName { display: flex; flex: 1 1 100%; font-size: 12px; padding: 4px 6px; }
     .tray {
       grid-column: 2; grid-row: 3; max-width: none; min-height: 0; height: 100%;
-      overflow-y: auto; padding: 6px 8px 7px;
+      overflow-y: auto; padding: 6px 6px 7px;
     }
     .tray-head { padding-bottom: 4px; }
     .tray-head .t { font-size: 13px; white-space: nowrap; }
     .tray-head .hint-text { display: none; }
     .tray-items { gap: 6px; }
-    .tray-card { width: 72px; padding: 4px 3px 3px; }
-    .tray-card img { width: 40px; height: 32px; }
+    .tray-card { width: 66px; padding: 4px 3px 3px; }
+    .tray-card img { width: 38px; height: 30px; }
     .tray-card .nm { font-size: 10.5px; white-space: normal; line-height: 1.15; }
     .tray-card .ds { display: none; }
     .tray-card .cnt { min-width: 24px; height: 24px; font-size: 12px; }
@@ -365,14 +367,14 @@
     position: fixed;
     left: calc(var(--vv-left) + var(--vvw) / 2);
     top: calc(var(--vv-top) + var(--vvh) / 2);
-    width: calc(var(--vvh) - 8px); height: calc(var(--vvw) - 8px); max-width: none;
+    width: var(--vvh); height: var(--vvw); max-width: none;
     transform: translate(-50%, -50%) rotate(90deg);
     transform-origin: center center;
     display: grid;
-    grid-template-columns: auto minmax(168px, 1fr);
+    grid-template-columns: auto 156px;
     grid-template-rows: auto auto minmax(0, 1fr);
     column-gap: 8px; row-gap: 6px;
-    align-content: stretch; justify-content: start;
+    align-content: stretch; justify-content: center;
     /* 回転後の各辺は縦持ちの辺に対応する（上→右、右→下、下→左、左→上）。
        ノッチ等の safe-area は対応する辺に足す */
     padding: calc(4px + env(safe-area-inset-right, 0px))
@@ -386,12 +388,13 @@
   body.force-land .howto { display: none; }
   body.force-land .stage-box {
     grid-column: 1; grid-row: 1 / 4; align-self: center; min-width: 0;
-    /* 高さ = 見えている幅から逃げと上下余白を引いた分まで。
-       右列168px＋余白は最低限確保し、どちらか小さい方に合わせる */
+    /* 高さ = 見えている幅（短辺）いっぱい、上下4pxの逃げだけ残す。
+       右列は156pxまで細くし、どちらか小さい方に合わせる。
+       列が盤面を圧迫するほど長辺が短いときは land-tight で重ね表示になる */
     width: min(
-      calc((var(--vvw) - 16px - env(safe-area-inset-right, 0px)
+      calc((var(--vvw) - 8px - env(safe-area-inset-right, 0px)
             - env(safe-area-inset-left, 0px)) * 1.5),
-      calc(var(--vvh) - 196px - env(safe-area-inset-top, 0px)
+      calc(var(--vvh) - 172px - env(safe-area-inset-top, 0px)
            - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))),
       1200px);
   }
@@ -404,25 +407,25 @@
     font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
   }
   body.force-land .stage-title .no { font-size: 12px; padding: 0 8px; margin-right: 4px; }
-  body.force-land .head-btns { gap: 6px; grid-column: 1 / -1; }
-  body.force-land .head-btns button { flex: 1; padding: 4px 6px; font-size: 13px; min-height: 32px; white-space: nowrap; }
+  body.force-land .head-btns { gap: 5px; grid-column: 1 / -1; flex-wrap: wrap; }
+  body.force-land .head-btns button { flex: 1; padding: 4px 5px; font-size: 12.5px; min-height: 32px; white-space: nowrap; }
   body.force-land .controls {
     grid-column: 2; grid-row: 2; align-self: start;
     flex-wrap: wrap; gap: 6px; max-width: none;
   }
-  body.force-land #startBtn { flex: 1 1 100%; font-size: 16px; padding: 7px 10px; }
-  body.force-land .controls button { flex: 1; padding: 6px 8px; font-size: 13.5px; min-height: 34px; white-space: nowrap; }
+  body.force-land #startBtn { flex: 1 1 100%; font-size: 15.5px; padding: 7px 6px; }
+  body.force-land .controls button { flex: 1; padding: 6px 4px; font-size: 13px; min-height: 34px; white-space: nowrap; }
   body.force-land #selName { display: flex; flex: 1 1 100%; font-size: 12px; padding: 4px 6px; }
   body.force-land .tray {
     grid-column: 2; grid-row: 3; max-width: none; min-height: 0; height: 100%;
-    overflow-y: auto; padding: 6px 8px 7px;
+    overflow-y: auto; padding: 6px 6px 7px;
   }
   body.force-land .tray-head { padding-bottom: 4px; }
   body.force-land .tray-head .t { font-size: 13px; white-space: nowrap; }
   body.force-land .tray-head .hint-text { display: none; }
   body.force-land .tray-items { gap: 6px; }
-  body.force-land .tray-card { width: 72px; padding: 4px 3px 3px; }
-  body.force-land .tray-card img { width: 40px; height: 32px; }
+  body.force-land .tray-card { width: 66px; padding: 4px 3px 3px; }
+  body.force-land .tray-card img { width: 38px; height: 30px; }
   body.force-land .tray-card .nm { font-size: 10.5px; white-space: normal; line-height: 1.15; }
   body.force-land .tray-card .ds { display: none; }
   body.force-land .tray-card .cnt { min-width: 24px; height: 24px; font-size: 12px; }
@@ -444,7 +447,10 @@
       display: block; background-color: #7fb069; color: #fffdf4;
       padding: 4px 10px; font-size: 13px; min-height: 32px; white-space: nowrap;
     }
+    .menu-label { display: none; }
   }
+  body.force-land .menu-label { display: none; }
+  body.land-tight .menu-label { display: inline; }
   .menu-overlay {
     /* 見えている範囲（visualViewport）にぴったり重ねる。バーが出ていても
        パネルがその下に潜らない。回転表示中は transform された .wrap が
@@ -457,7 +463,7 @@
   }
   body.force-land .menu-overlay {
     left: 0; top: 0;
-    width: calc(var(--vvh) - 8px); height: calc(var(--vvw) - 8px);
+    width: var(--vvh); height: var(--vvw);
   }
   .menu-overlay.show { display: flex; }
   .menu-panel {
@@ -508,12 +514,12 @@
   .menu-howto .menu-howto-text { color: #8a6d4f; font-size: 12.5px; }
   @media (max-width: 340px) {
     /* 横にしたときの高さ（=縦持ちの幅）が小さい端末では右列をさらに細く */
-    body.force-land .wrap { grid-template-columns: auto minmax(148px, 1fr); }
+    body.force-land .wrap { grid-template-columns: auto 148px; }
     body.force-land .stage-box {
       width: min(
-        calc((var(--vvw) - 16px - env(safe-area-inset-right, 0px)
+        calc((var(--vvw) - 8px - env(safe-area-inset-right, 0px)
               - env(safe-area-inset-left, 0px)) * 1.5),
-        calc(var(--vvh) - 176px - env(safe-area-inset-top, 0px)
+        calc(var(--vvh) - 164px - env(safe-area-inset-top, 0px)
              - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))),
         1200px);
     }
@@ -523,15 +529,93 @@
     body.force-land .tray-card { width: 62px; }
     body.force-land .tray-card img { width: 34px; height: 27px; }
   }
+
+  /* ===== 全画面ボタン =====
+     通常ブラウザで全画面に入れる環境だけJSが body.fs-ok を付けて表示する。
+     アプリ内ブラウザ・iframe内では出さない（白画面の前例があるため） */
+  #fsBtn { display: none; background-color: #bfe3f0; padding: 6px 11px; white-space: nowrap; }
+  body.fs-ok #fsBtn { display: block; }
+  /* 回転表示中は「たてに戻す」で全画面も解除できるので、全画面ボタンは隠す
+     （全画面に入りたいときは、たてに戻してから「全画面」を押す） */
+  body.force-land #fsBtn { display: none; }
+
+  /* ===== 横画面で長辺が短いとき（land-tight） =====
+     右列を並べると盤面が短辺いっぱいまで大きくならない環境
+     （アプリ内表示で回転させたとき等）では、操作系を盤面の右に
+     重ねる開閉パネルにして、盤面そのものは最大サイズにする。
+     パネルは「そうさ」タブで閉じられ、閉じれば盤面全体が見える。
+     スタートすると自動で閉じ、編集に戻ると開く */
+  #panelBtn { display: none; }
+  body.land-tight .wrap { grid-template-columns: auto; }
+  body.land-tight:not(.force-land) .stage-box {
+    width: min(
+      calc((var(--vvh) - 8px - env(safe-area-inset-top, 0px)
+            - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))) * 1.5),
+      calc(var(--vvw) - 8px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
+      1200px);
+  }
+  body.land-tight.force-land .stage-box {
+    width: min(
+      calc((var(--vvw) - 8px - env(safe-area-inset-right, 0px)
+            - env(safe-area-inset-left, 0px)) * 1.5),
+      calc(var(--vvh) - 8px - env(safe-area-inset-top, 0px)
+           - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))),
+      1200px);
+  }
+  body.land-tight header,
+  body.land-tight .controls,
+  body.land-tight .tray {
+    position: absolute; right: 4px; width: 172px; z-index: 6;
+    transition: transform .18s ease, visibility 0s;
+  }
+  body.land-tight header {
+    top: 4px; height: 82px; padding: 6px;
+    background: rgba(255,248,234,.95); border: 2.5px solid #6b4f36;
+    border-radius: 16px 20px 15px 22px / 20px 15px 22px 16px;
+    box-shadow: 3px 3px 0 rgba(107,79,54,.5);
+    align-content: start;
+  }
+  body.land-tight .head-btns { flex-wrap: nowrap; }
+  body.land-tight .menu-label { display: inline; }
+  body.land-tight .controls {
+    top: 92px; height: 126px; padding: 6px; align-content: start;
+    background: rgba(255,248,234,.95); border: 2.5px solid #6b4f36;
+    border-radius: 16px 20px 15px 22px / 20px 15px 22px 16px;
+    box-shadow: 3px 3px 0 rgba(107,79,54,.5);
+  }
+  body.land-tight .tray {
+    top: 224px; bottom: 4px; height: auto;
+  }
+  body.land-tight .tray-card { width: 74px; }
+  body.land-tight.panel-closed header,
+  body.land-tight.panel-closed .controls,
+  body.land-tight.panel-closed .tray {
+    transform: translateX(calc(100% + 10px));
+    visibility: hidden; transition: transform .18s ease, visibility 0s .18s;
+  }
+  body.land-tight #panelBtn {
+    display: block; position: absolute; z-index: 8;
+    right: 180px; top: 50%; transform: translateY(-50%);
+    writing-mode: vertical-rl; letter-spacing: .18em;
+    padding: 14px 5px; font-size: 13px; min-height: 0;
+    background-color: #7fb069; color: #fffdf4;
+    transition: right .18s ease;
+  }
+  body.land-tight.panel-closed #panelBtn { right: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    body.land-tight header, body.land-tight .controls,
+    body.land-tight .tray, body.land-tight #panelBtn { transition: none; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="stage-title"><span class="no" id="stageNo">1面</span><span id="stageName"></span></div>
-    <button id="menuBtn" aria-haspopup="dialog" aria-expanded="false">☰ メニュー</button>
+    <button id="menuBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="メニュー">☰<span class="menu-label"> メニュー</span></button>
     <div class="head-btns">
       <button id="landBtn" aria-pressed="false">横向き表示</button>
+      <button id="fsBtn" aria-label="全画面で横向きに表示">全画面</button>
       <button id="soundBtn" class="on" aria-label="効果音のオンオフ">おと ON</button>
     </div>
   </header>
@@ -577,6 +661,8 @@
     <div class="tray-head"><span class="t">もちものトレイ</span><span class="hint-text">ドラッグで置く／タップで回す</span></div>
     <div class="tray-items" id="trayItems"></div>
   </div>
+
+  <button id="panelBtn" aria-expanded="true" aria-label="操作パネルを閉じる">とじる</button>
 
   <div class="howto" id="howto">
     置いた道具はドラッグで移動、タップで回転、ダブルタップ（右クリック）でトレイに戻せます。<br>
@@ -2791,7 +2877,7 @@ function recordTrail() {
 /* ================= ゲーム進行 ================= */
 var el = {};
 ["stageNo","stageName","tutorial","stagePills","startBtn","hintBtn","clearPlaceBtn","controls","selBar","selName",
- "trayItems","tray","toast","failBanner","failReason","clearOverlay","clearStars","clearNote","soundBtn","landBtn",
+ "trayItems","tray","toast","failBanner","failReason","clearOverlay","clearStars","clearNote","soundBtn","landBtn","fsBtn","panelBtn",
  "modeAcorn","modeWalk","howto","menuBtn","menuOverlay","menuCloseBtn","menuPrevBtn","menuNextBtn",
  "menuCur","menuModeAcorn","menuModeWalk","menuStages","menuHowto","menuTutorial"]
  .forEach(function (id) { el[id] = document.getElementById(id); });
@@ -2832,6 +2918,7 @@ function loadStage(idx, keepPlaced) {
     : "置いた道具はドラッグで移動、タップで回転、ダブルタップ（右クリック）でトレイに戻せます。<br>木のシーソーは、端にどんぐりを勢いよく落とすと反対側へポーンと大きく飛ぶよ。真ん中付近に落ちたり、転がって乗っただけでは飛ばないから、高いところから端を狙ってね。クモの巣は受け止めて落とし、カメさんは往復して運び、枯れ枝の橋は渡ると折れちゃうよ。") +
     '<br><span class="log-note">匿名で遊んだ記録を集計しています</span>';
   updatePills(); updateTray(); updateControls(); updateSelBar();
+  setPanelClosed(false);
   stageOpenedAt = Date.now();
   attemptsThisStage = 0;
   hintUsedThisStage = false;
@@ -2932,6 +3019,8 @@ function startPlay() {
   el.clearOverlay.classList.remove("show");
   tone(880, 1320, 0.14, "triangle", 0.14);
   updateControls(); updateSelBar(); updateTray();
+  /* 重ねパネル表示では、走っている間は閉じて盤面全体を見せる */
+  if (document.body.classList.contains("land-tight")) setPanelClosed(true);
 }
 function backToEdit() {
   if (trail.length > 2) prevTrail = trail.slice();
@@ -2940,6 +3029,7 @@ function backToEdit() {
   el.failBanner.classList.remove("show");
   el.clearOverlay.classList.remove("show");
   updateControls(); updateSelBar(); updateTray();
+  setPanelClosed(false);
 }
 function doFail(reason) {
   mode = "fail";
@@ -3246,7 +3336,40 @@ function syncViewportVars() {
   st.setProperty("--vvh", h + "px");
   st.setProperty("--vv-left", l + "px");
   st.setProperty("--vv-top", t + "px");
+  updateLandTight();
 }
+/* 横画面で右列を並べると盤面が短辺いっぱいまで大きくならないときは
+   land-tight にして、操作系を盤面に重ねる開閉パネルにする。
+   盤面を高さいっぱいにした幅に対して、長辺の余りが列幅(156px)+
+   余白に足りないかどうかで判定する */
+function updateLandTight() {
+  var w = vvLast.w, h = vvLast.h;
+  if (!w || !h) return;
+  var force = document.body.classList.contains("force-land");
+  var realLand = w > h && h <= 560;
+  var tight = false;
+  if (force || realLand) {
+    var longSide = force ? h : w;
+    var shortSide = force ? w : h;
+    var boardW = (shortSide - 8) * 1.5;
+    tight = longSide - boardW - 16 < 156;
+  }
+  document.body.classList.toggle("land-tight", tight);
+  if (!tight) setPanelClosed(false);
+}
+function setPanelClosed(closed) {
+  document.body.classList.toggle("panel-closed", !!closed);
+  if (el.panelBtn) {
+    el.panelBtn.textContent = closed ? "そうさ" : "とじる";
+    el.panelBtn.setAttribute("aria-expanded", closed ? "false" : "true");
+    el.panelBtn.setAttribute("aria-label", closed ? "操作パネルを開く" : "操作パネルを閉じる");
+  }
+}
+el.panelBtn.addEventListener("click", function (ev) {
+  ensureAudio();
+  ev.currentTarget.blur();
+  setPanelClosed(!document.body.classList.contains("panel-closed"));
+});
 syncViewportVars();
 window.addEventListener("resize", syncViewportVars);
 window.addEventListener("orientationchange", syncViewportVars);
@@ -3257,6 +3380,7 @@ if (window.visualViewport) {
 function setForceLand(on) {
   syncViewportVars();
   document.body.classList.toggle("force-land", on);
+  updateLandTight();
   el.landBtn.textContent = on ? "たてに戻す" : "横向き表示";
   el.landBtn.setAttribute("aria-pressed", on ? "true" : "false");
   if (!on) closeMenu();
@@ -3267,8 +3391,82 @@ function setForceLand(on) {
 }
 el.landBtn.addEventListener("click", function () {
   ensureAudio();
-  setForceLand(!document.body.classList.contains("force-land"));
+  var turningOff = document.body.classList.contains("force-land");
+  setForceLand(!turningOff);
+  if (turningOff) exitFullscreen();
 });
+
+/* ===== 全画面表示 =====
+   通常ブラウザ（Android Chrome等）で開いたときだけ「全画面」ボタンを出す。
+   アプリ内ブラウザやiframe内では全画面・向き固定の要求で白画面になった
+   前例があるため、要求せず従来のページ内回転表示に任せる。
+   全画面に入れたら画面向きの横固定も試み、失敗したら回転表示で補う */
+function fullscreenCapable() {
+  if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) return false;
+  try { if (window.self !== window.top) return false; } catch (e) { return false; }
+  var ua = navigator.userAgent || "";
+  if (/Line\/|Instagram|FBAN|FBAV|FB_IAB|Twitter|MicroMessenger|KAKAOTALK|; wv\)|Muse/i.test(ua)) return false;
+  return true;
+}
+function exitFullscreen() {
+  if (document.fullscreenElement && document.exitFullscreen) {
+    var pr = document.exitFullscreen();
+    if (pr && pr.catch) pr.catch(function () {});
+  }
+  try {
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+  } catch (e) {}
+}
+function updateFsBtn() {
+  var on = !!document.fullscreenElement;
+  el.fsBtn.textContent = on ? "全画面やめる" : "全画面";
+  el.fsBtn.setAttribute("aria-label", on ? "全画面をやめる" : "全画面で横向きに表示");
+}
+if (fullscreenCapable()) {
+  document.body.classList.add("fs-ok");
+  updateFsBtn();
+  document.addEventListener("fullscreenchange", function () {
+    updateFsBtn();
+    syncViewportVars();
+    if (!document.fullscreenElement) {
+      try {
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      } catch (e) {}
+    }
+  });
+  el.fsBtn.addEventListener("click", function () {
+    ensureAudio();
+    if (document.fullscreenElement) {
+      exitFullscreen();
+      if (document.body.classList.contains("force-land")) setForceLand(false);
+      return;
+    }
+    var fallbackRotate = function () {
+      if (window.innerHeight > window.innerWidth &&
+          !document.body.classList.contains("force-land")) setForceLand(true);
+    };
+    var req;
+    try { req = document.documentElement.requestFullscreen(); }
+    catch (e) { fallbackRotate(); return; }
+    var afterEnter = function () {
+      updateFsBtn();
+      syncViewportVars();
+      var lockPr = null;
+      try {
+        if (screen.orientation && screen.orientation.lock)
+          lockPr = screen.orientation.lock("landscape");
+      } catch (e) {}
+      if (lockPr && lockPr.catch) {
+        lockPr.catch(function () { fallbackRotate(); });
+      } else {
+        /* 向き固定APIがない環境では、縦のままなら回転表示で横にする */
+        setTimeout(fallbackRotate, 60);
+      }
+    };
+    if (req && req.then) req.then(afterEnter, fallbackRotate);
+    else afterEnter();
+  });
+}
 /* 横向き中のメニュー: 盤面の上に重ねて開く。面・モードを選んだら閉じて、
    横向き表示のままその面を始める。開いている間はオーバーレイが
    盤面・トレイへのタップを全部受け止めるので貫通しない。 */
