@@ -23,6 +23,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* 実際に見えている範囲（ブラウザのバーが出た分を除く）。JSが
+     visualViewport の実寸で上書きする。未対応環境では dvw/dvh で代用 */
+  :root { --vvw: 100dvw; --vvh: 100dvh; --vv-left: 0px; --vv-top: 0px; }
   html, body { margin: 0; padding: 0; }
   body {
     font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
@@ -245,34 +248,50 @@
     .howto { grid-column: 2; grid-row: 7; text-align: left; }
   }
   /* 横長の低い画面（横持ちスマホ等）: 説明文は畳み、盤面を高さいっぱいに。
-     モード・ステージ選択は右の細い列に小さく残す */
+     モード・ステージ選択は右列に並べず「☰ メニュー」に集約する
+     （回転表示中と同じ形。並べると右列が縦にはみ出してしまう）。
+     寸法は visualViewport の実寸（--vvw/--vvh）基準で、ブラウザの
+     バーが出て見える高さが減っても盤面全体が収まるよう余白も取る */
   @media (orientation: landscape) and (max-height: 560px) {
+    body { padding-bottom: 0; }
     .wrap {
-      max-width: none; height: 100dvh; display: grid;
+      max-width: none; display: grid;
+      width: calc(var(--vvw) - 8px); height: calc(var(--vvh) - 8px);
+      margin: 4px auto;
       grid-template-columns: auto minmax(210px, 1fr);
-      grid-template-rows: auto auto auto auto minmax(0, 1fr);
-      column-gap: 8px; row-gap: 5px; align-items: start; justify-content: start;
-      padding: 4px 4px calc(4px + var(--bottom-padding, 0px));
+      grid-template-rows: auto auto minmax(0, 1fr);
+      column-gap: 8px; row-gap: 6px; align-items: start; justify-content: start;
+      padding: calc(4px + env(safe-area-inset-top, 0px))
+               calc(4px + env(safe-area-inset-right, 0px))
+               calc(4px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))
+               calc(4px + env(safe-area-inset-left, 0px));
+      overflow: hidden;
     }
-    header { grid-column: 2; grid-row: 1; flex-wrap: nowrap; min-width: 0; }
-    .stage-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .head-btns button { padding: 4px 9px; font-size: 13px; min-height: 32px; white-space: nowrap; }
-    .mode-tabs { grid-column: 2; grid-row: 2; gap: 6px; }
-    .mode-tab { max-width: none; padding: 5px 4px; font-size: 13px; white-space: nowrap; }
-    .mode-tab .sub { display: none; }
-    .pill-row { grid-column: 2; grid-row: 3; gap: 4px; justify-content: flex-start; }
-    .pill { min-height: 25px; padding: 1px 8px; font-size: 12px; }
+    header {
+      grid-column: 2; grid-row: 1; min-width: 0;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center; gap: 4px 6px;
+    }
+    .stage-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .stage-title .no { font-size: 12px; padding: 0 8px; margin-right: 4px; }
+    .head-btns { gap: 6px; grid-column: 1 / -1; }
+    .head-btns button { flex: 1; padding: 4px 6px; font-size: 13px; min-height: 32px; white-space: nowrap; }
+    .mode-tabs, .pill-row { display: none; }
     .stage-box {
-      grid-column: 1; grid-row: 1 / 6; align-self: center; min-width: 0;
-      width: min(calc((100dvh - var(--bottom-padding, 0px) - 8px) * 1.5), calc(100vw - 232px), 1200px);
+      grid-column: 1; grid-row: 1 / 4; align-self: center; min-width: 0;
+      width: min(
+        calc((var(--vvh) - 16px - env(safe-area-inset-top, 0px)
+              - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))) * 1.5),
+        calc(var(--vvw) - 240px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
+        1200px);
     }
     .tutorial { display: none; }
-    .controls { grid-column: 2; grid-row: 4; flex-wrap: wrap; gap: 6px; max-width: none; }
+    .controls { grid-column: 2; grid-row: 2; flex-wrap: wrap; gap: 6px; max-width: none; }
     #startBtn { flex: 1 1 100%; font-size: 16px; padding: 7px 10px; }
     .controls button { flex: 1; padding: 6px 8px; font-size: 13.5px; min-height: 34px; white-space: nowrap; }
     #selName { display: flex; flex: 1 1 100%; font-size: 12px; padding: 4px 6px; }
     .tray {
-      grid-column: 2; grid-row: 5; max-width: none; min-height: 0; height: 100%;
+      grid-column: 2; grid-row: 3; max-width: none; min-height: 0; height: 100%;
       overflow-y: auto; padding: 6px 8px 7px;
     }
     .tray-head { padding-bottom: 4px; }
@@ -336,11 +355,17 @@
   }
   /* 横向き中は「大きく見る」状態: 説明・モード切替・ステージ選択などの文字を隠し、
      盤面を回転後の高さいっぱいに表示する。残すのは右の細い列の操作系だけ。
-     ステージやモードを変えたいときは「たてに戻す」で従来表示に戻る。 */
-  body.force-land { overflow: hidden; height: 100dvh; }
+     ステージやモードは右列の「☰ メニュー」から変える。
+     寸法はレイアウトビューポートではなく visualViewport の実寸
+     （--vvw/--vvh、JSが更新）基準にする。ブラウザのバーが出て
+     見える範囲が減っても、盤面とメニューがはみ出さないようにするため。
+     四辺に4pxの逃げも取り、端ぎりぎりに張り付かせない */
+  body.force-land { overflow: hidden; height: var(--vvh); padding-bottom: 0; }
   body.force-land .wrap {
-    position: fixed; left: 50%; top: 50%;
-    width: 100dvh; height: 100dvw; max-width: none;
+    position: fixed;
+    left: calc(var(--vv-left) + var(--vvw) / 2);
+    top: calc(var(--vv-top) + var(--vvh) / 2);
+    width: calc(var(--vvh) - 8px); height: calc(var(--vvw) - 8px); max-width: none;
     transform: translate(-50%, -50%) rotate(90deg);
     transform-origin: center center;
     display: grid;
@@ -348,7 +373,12 @@
     grid-template-rows: auto auto minmax(0, 1fr);
     column-gap: 8px; row-gap: 6px;
     align-content: stretch; justify-content: start;
-    padding: 4px calc(4px + var(--bottom-padding, 0px)) 4px 4px;
+    /* 回転後の各辺は縦持ちの辺に対応する（上→右、右→下、下→左、左→上）。
+       ノッチ等の safe-area は対応する辺に足す */
+    padding: calc(4px + env(safe-area-inset-right, 0px))
+             calc(4px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))
+             calc(4px + env(safe-area-inset-left, 0px))
+             calc(4px + env(safe-area-inset-top, 0px));
     overflow: hidden;
   }
   body.force-land .mode-tabs, body.force-land .pill-row,
@@ -356,8 +386,14 @@
   body.force-land .howto { display: none; }
   body.force-land .stage-box {
     grid-column: 1; grid-row: 1 / 4; align-self: center; min-width: 0;
-    /* 高さ = 縦持ちの幅いっぱい（上下4pxずつ）。右列168px＋余白は最低限確保 */
-    width: min(calc((100dvw - 8px) * 1.5), calc(100dvh - 188px - var(--bottom-padding, 0px)), 1200px);
+    /* 高さ = 見えている幅から逃げと上下余白を引いた分まで。
+       右列168px＋余白は最低限確保し、どちらか小さい方に合わせる */
+    width: min(
+      calc((var(--vvw) - 16px - env(safe-area-inset-right, 0px)
+            - env(safe-area-inset-left, 0px)) * 1.5),
+      calc(var(--vvh) - 196px - env(safe-area-inset-top, 0px)
+           - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))),
+      1200px);
   }
   body.force-land header {
     grid-column: 2; grid-row: 1; min-width: 0;
@@ -401,10 +437,27 @@
     display: block; background-color: #7fb069; color: #fffdf4;
     padding: 4px 10px; font-size: 13px; min-height: 32px; white-space: nowrap;
   }
+  /* 実際に横持ちになったとき（GitHub版など）も右列にメニューを出す。
+     回転表示が自動で解除されてもメニューが消えないように */
+  @media (orientation: landscape) and (max-height: 560px) {
+    #menuBtn {
+      display: block; background-color: #7fb069; color: #fffdf4;
+      padding: 4px 10px; font-size: 13px; min-height: 32px; white-space: nowrap;
+    }
+  }
   .menu-overlay {
-    position: absolute; inset: 0; z-index: 40; display: none;
+    /* 見えている範囲（visualViewport）にぴったり重ねる。バーが出ていても
+       パネルがその下に潜らない。回転表示中は transform された .wrap が
+       基準になるので、回転後の寸法に合わせ直す */
+    position: fixed; left: var(--vv-left); top: var(--vv-top);
+    width: var(--vvw); height: var(--vvh);
+    z-index: 40; display: none;
     align-items: center; justify-content: center;
     background: rgba(91,70,54,.42); padding: 8px;
+  }
+  body.force-land .menu-overlay {
+    left: 0; top: 0;
+    width: calc(var(--vvh) - 8px); height: calc(var(--vvw) - 8px);
   }
   .menu-overlay.show { display: flex; }
   .menu-panel {
@@ -456,7 +509,14 @@
   @media (max-width: 340px) {
     /* 横にしたときの高さ（=縦持ちの幅）が小さい端末では右列をさらに細く */
     body.force-land .wrap { grid-template-columns: auto minmax(148px, 1fr); }
-    body.force-land .stage-box { width: min(calc((100dvw - 8px) * 1.5), calc(100dvh - 168px - var(--bottom-padding, 0px)), 1200px); }
+    body.force-land .stage-box {
+      width: min(
+        calc((var(--vvw) - 16px - env(safe-area-inset-right, 0px)
+              - env(safe-area-inset-left, 0px)) * 1.5),
+        calc(var(--vvh) - 176px - env(safe-area-inset-top, 0px)
+             - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))),
+        1200px);
+    }
     body.force-land .stage-title { font-size: 12px; }
     body.force-land #menuBtn { padding: 4px 7px; font-size: 12px; }
     body.force-land .head-btns button { padding: 4px 4px; font-size: 12px; }
@@ -3168,7 +3228,34 @@ el.soundBtn.addEventListener("click", function () {
 });
 /* 横向き表示: ページ全体をCSSで90°回転させる方式。
    画面の向き固定やフルスクリーンは要求しない（アプリ側で真っ白になるため）。 */
+/* 実際に見えている範囲を CSS 変数へ渡す。ブラウザのバーが出入りして
+   visualViewport が変わるたびに追従し、盤面・メニューがはみ出さない。
+   1px未満の揺れでは書き換えない（レイアウトの震え防止） */
+var vvLast = { w: 0, h: 0, l: 0, t: 0 };
+function syncViewportVars() {
+  var vv = window.visualViewport;
+  var w = vv ? vv.width : window.innerWidth;
+  var h = vv ? vv.height : window.innerHeight;
+  var l = vv ? vv.offsetLeft : 0;
+  var t = vv ? vv.offsetTop : 0;
+  if (Math.abs(w - vvLast.w) < 1 && Math.abs(h - vvLast.h) < 1 &&
+      Math.abs(l - vvLast.l) < 1 && Math.abs(t - vvLast.t) < 1) return;
+  vvLast = { w: w, h: h, l: l, t: t };
+  var st = document.documentElement.style;
+  st.setProperty("--vvw", w + "px");
+  st.setProperty("--vvh", h + "px");
+  st.setProperty("--vv-left", l + "px");
+  st.setProperty("--vv-top", t + "px");
+}
+syncViewportVars();
+window.addEventListener("resize", syncViewportVars);
+window.addEventListener("orientationchange", syncViewportVars);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", syncViewportVars);
+  window.visualViewport.addEventListener("scroll", syncViewportVars);
+}
 function setForceLand(on) {
+  syncViewportVars();
   document.body.classList.toggle("force-land", on);
   el.landBtn.textContent = on ? "たてに戻す" : "横向き表示";
   el.landBtn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -3216,6 +3303,7 @@ function updateMenu() {
   });
 }
 function openMenu() {
+  syncViewportVars();
   updateMenu();
   menuOpen = true;
   el.menuOverlay.classList.add("show");
