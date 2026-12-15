@@ -894,6 +894,33 @@
     text-align: center; font-weight: 900; font-size: 13px; color: #6b4f36;
     text-shadow: 1.5px 1.5px 0 rgba(255,253,244,.95), -1px -1px 0 rgba(255,253,244,.8);
   }
+  /* 登場キャラのスタンプ・絵文字への小さなリンク（表紙の下の方だけ） */
+  .cover-links {
+    text-align: center; color: #6b4f36;
+    background: rgba(255,253,244,.78); border: 1.5px dashed rgba(176,137,84,.8);
+    border-radius: 14px; padding: 5px 12px 7px;
+  }
+  .cover-links .cap {
+    display: block; font-size: 11px; font-weight: 900; letter-spacing: .06em;
+    opacity: .85; margin-bottom: 1px;
+  }
+  .cover-links a {
+    display: inline-block; padding: 2px 1px; margin: 0 5px;
+    font-size: 11.5px; font-weight: 900; line-height: 1.55; color: #8a5a2b;
+    text-decoration: underline dotted rgba(138,90,43,.65) 1.5px;
+    text-underline-offset: 3px;
+  }
+  .cover-links a:hover, .cover-links a:focus { color: #d94f3d; }
+  /* リンク文字の左の小さなキャラアイコン（ゲーム素材の流用） */
+  .cover-links .cover-link-icon {
+    width: 22px; height: 22px; object-fit: contain;
+    vertical-align: -6px; margin-right: 4px; padding: 1px;
+    background: rgba(255,253,244,.9);
+    border: 1px solid rgba(176,137,84,.55); border-radius: 7px;
+  }
+  body.cover-land .cover-links { padding: 3px 10px 5px; }
+  body.cover-land .cover-links a { font-size: 11.5px; }
+  body.cover-land .cover-links .cover-link-icon { width: 21px; height: 21px; vertical-align: -6px; }
   .cover-note-fs { display: none; }
   body.fs-ok .cover-note-fs { display: block; }
   body.fs-ok .cover-note-land { display: none; }
@@ -1082,6 +1109,10 @@
         <div class="cover-record" id="coverRecord"></div>
         <div class="cover-note cover-note-fs">スマホは横持ち＋全画面がおすすめだよ</div>
         <div class="cover-note cover-note-land">スマホは横向き表示で盤面いっぱいに大きく遊べるよ</div>
+        <nav class="cover-links" aria-label="登場キャラのスタンプ・絵文字">
+          <span class="cap">登場キャラのスタンプ・絵文字はこちら</span>
+          <a href="https://store.line.me/emojishop/product/69d30a89029b0f74c3bdb1a9/ja" target="_blank" rel="noopener"><img class="cover-link-icon" data-cover-icon="squirrelCatch" alt="">詰め込みリス「毎日使える詰め込みリスの日常」</a><a href="https://store.line.me/emojishop/product/6a29222ef5de9243ee9dc33b/ja" target="_blank" rel="noopener"><img class="cover-link-icon" data-cover-icon="frog" alt="">ジト目カエル「ジト目カエルの毎日絵文字」</a><a href="https://store.line.me/stickershop/product/36579994/ja" target="_blank" rel="noopener"><img class="cover-link-icon" data-cover-icon="signpostWave" alt="">図書館司書くま「図書館司書くま♡丁寧なスタンプ」</a>
+        </nav>
       </div>
     </div>
   </section>
@@ -4180,6 +4211,10 @@ el.coverBg.src = IMG_SRC.background;
 el.coverSquirrel.src = IMG_SRC.squirrelJump;
 el.coverAcorn.src = IMG_SRC.acorn;
 el.coverPost.src = IMG_SRC.postbox;
+/* スタンプ・絵文字リンクの小さなアイコンも同じ素材を流用する */
+document.querySelectorAll("[data-cover-icon]").forEach(function (img) {
+  img.src = IMG_SRC[img.getAttribute("data-cover-icon")];
+});
 function coverTotals() {
   var clears = 0, stamps = 0;
   ["acorn", "walk"].forEach(function (mk) {
