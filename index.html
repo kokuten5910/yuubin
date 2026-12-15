@@ -763,6 +763,164 @@
     body.land-tight header, body.land-tight .controls,
     body.land-tight .tray, body.land-tight #panelBtn { transition: none; }
   }
+
+  /* ===== 表紙（トップページ） =====
+     開いたとき最初に出る絵本の表紙。水彩背景の上にタイトルと
+     リス郵便局員・赤いポストを置き、ボタン1つで続きの面へ入れる。
+     見えている範囲（visualViewport）にぴったり重ね、回転表示中は
+     回転後の寸法に合わせる（メニュー・初回案内と同じ方式）。
+     --cw/--ch は表紙から見た実寸（回転中は縦横が入れ替わる）で、
+     文字や絵の大きさはこれ基準にして縦・横どちらでも崩れない。
+     横長かどうかはJSが body.cover-land で知らせる */
+  .cover-overlay {
+    position: fixed; left: var(--vv-left); top: var(--vv-top);
+    width: var(--vvw); height: var(--vvh);
+    --cw: var(--vvw); --ch: var(--vvh);
+    z-index: 42; display: none; overflow: hidden;
+    background-color: #f7ead0;
+  }
+  body.force-land .cover-overlay {
+    left: 0; top: 0;
+    width: var(--vvh); height: var(--vvw);
+    --cw: var(--vvh); --ch: var(--vvw);
+  }
+  .cover-overlay.show { display: block; }
+  .cover-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 30% 50%;
+  }
+  body.cover-land .cover-bg { object-position: 50% 50%; }
+  .cover-inner {
+    position: relative; z-index: 1;
+    width: 100%; height: 100%; overflow-y: auto;
+    display: flex; flex-direction: column; align-items: center;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px
+             calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  .cover-head { text-align: center; margin-top: calc(var(--ch) * .015); }
+  .cover-kicker {
+    display: inline-block; background: #d94f3d; color: #fff8ea;
+    border: 2.5px solid #5b4636; border-radius: 999px;
+    padding: 1px 14px; font-size: 13px; font-weight: 900; letter-spacing: .3em;
+    text-indent: .3em; box-shadow: 2px 2px 0 #5b4636; transform: rotate(-2deg);
+  }
+  .cover-title {
+    font-family: "Kaisei Decol", "Zen Maru Gothic", serif; font-weight: 700;
+    /* 高さ基準だけだと縦長の画面で横にはみ出して折り返すので、幅でも上限を付ける */
+    font-size: min(clamp(34px, calc(var(--ch) * .088), 70px), calc(var(--cw) * .132));
+    white-space: nowrap;
+    line-height: 1.18; letter-spacing: .05em; color: #5b4636;
+    margin: 8px 0 10px; transform: rotate(-1.5deg);
+    text-shadow: 3px 3px 0 rgba(255,253,244,.95), -2px -1px 0 rgba(255,253,244,.8),
+                 1px -2px 0 rgba(255,253,244,.8), -1px 2px 0 rgba(255,253,244,.8);
+  }
+  .cover-sub {
+    display: inline-block; margin: 0;
+    font-weight: 900; font-size: clamp(13px, calc(var(--ch) * .024), 17px);
+    line-height: 1.45; color: #6b4f36;
+    background: rgba(255,253,244,.85); border: 2px dashed #b08954;
+    border-radius: 999px; padding: 4px 16px;
+  }
+  .cover-cast {
+    margin-top: auto; padding-top: 10px;
+    display: flex; align-items: flex-end; justify-content: center; gap: 6px;
+    height: min(calc(var(--ch) * .26), 250px); min-height: 118px;
+  }
+  .cover-cast { max-width: 100%; }
+  .cover-cast img {
+    height: 100%; width: auto; min-width: 0; object-fit: contain;
+    filter: drop-shadow(3px 4px 0 rgba(107,79,54,.35));
+  }
+  .cover-cast .cover-acorn { height: 42%; margin: 0 -4px 2px; }
+  .cover-cast .cover-post { height: 92%; }
+  .cover-actions {
+    width: min(440px, 94%); margin-top: 12px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .cover-modes { display: flex; gap: 8px; }
+  .cover-mode {
+    flex: 1; font-size: 16px; font-weight: 900; padding: 8px 8px 7px;
+    opacity: .8; background-color: rgba(255,248,234,.95);
+  }
+  .cover-mode.cur {
+    background-color: #7fb069; color: #fffdf4; opacity: 1;
+    transform: rotate(-1deg) scale(1.03);
+  }
+  .cover-mode .sub { display: block; font-size: 11px; font-weight: 700; opacity: .88; }
+  #coverStartBtn {
+    background-color: #d94f3d; color: #fff8ea;
+    background-image: repeating-linear-gradient(115deg, rgba(255,255,255,.13) 0 3px, transparent 3px 8px);
+    font-size: clamp(20px, calc(var(--ch) * .036), 26px); font-weight: 900;
+    letter-spacing: .04em; padding: 12px 20px 10px; line-height: 1.3;
+    border-radius: 20px 24px 19px 26px / 24px 19px 26px 20px;
+    box-shadow: 3.5px 4.5px 0 rgba(107,79,54,.8);
+  }
+  #coverStartBtn .sub {
+    display: block; font-size: 12.5px; font-weight: 700; opacity: .94; letter-spacing: .02em;
+  }
+  .cover-sub-btns { display: flex; gap: 8px; }
+  .cover-sub-btns button {
+    flex: 1; font-size: 15px; font-weight: 900; padding: 8px 10px;
+    background-color: rgba(255,248,234,.95);
+  }
+  #coverFsBtn { display: none; background-color: #ffd968; }
+  body.fs-ok #coverFsBtn { display: block; }
+  body.force-land #coverFsBtn { display: none; }
+  .cover-record {
+    display: none; align-self: center; text-align: center;
+    font-weight: 900; font-size: 14px; color: #6b4f36;
+    background: rgba(255,253,244,.92); border: 2.5px solid #6b4f36;
+    border-radius: 999px; padding: 3px 16px;
+    box-shadow: 2.5px 2.5px 0 rgba(107,79,54,.55); transform: rotate(-.6deg);
+  }
+  .cover-record.show { display: block; }
+  .cover-record .star { color: #e8a020; }
+  .cover-note {
+    text-align: center; font-weight: 900; font-size: 13px; color: #6b4f36;
+    text-shadow: 1.5px 1.5px 0 rgba(255,253,244,.95), -1px -1px 0 rgba(255,253,244,.8);
+  }
+  .cover-note-fs { display: none; }
+  body.fs-ok .cover-note-fs { display: block; }
+  body.fs-ok .cover-note-land { display: none; }
+  body.force-land .cover-note { display: none; }
+  /* 横長では左に絵、右にタイトルとボタンを並べる */
+  body.cover-land .cover-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "cast head" "cast actions";
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: calc(var(--cw) * .03);
+    padding-left: calc(20px + env(safe-area-inset-left, 0px));
+    padding-right: calc(20px + env(safe-area-inset-right, 0px));
+  }
+  body.cover-land .cover-head { grid-area: head; align-self: end; }
+  body.cover-land .cover-cast {
+    grid-area: cast; align-self: end; margin-top: 0; width: 100%;
+    height: min(calc(var(--ch) * .52), 360px);
+  }
+  body.cover-land .cover-actions {
+    grid-area: actions; align-self: start; justify-self: center;
+    width: min(440px, 100%); margin-top: calc(var(--ch) * .03);
+  }
+  body.cover-land .cover-title {
+    font-size: min(clamp(30px, calc(var(--ch) * .115), 72px), calc(var(--cw) * .072));
+    margin: 5px 0 7px;
+  }
+  /* 横持ちスマホの低い高さでも、タイトルとボタンが一画面に収まるよう詰める */
+  body.cover-land .cover-actions { gap: 7px; }
+  body.cover-land .cover-mode { padding: 6px 8px 5px; }
+  body.cover-land #coverStartBtn { padding: 9px 16px 8px; }
+  body.cover-land .cover-sub-btns button { padding: 6px 10px; }
+  #coverStartBtn:focus { outline: 3px dashed #b08954; outline-offset: 3px; }
+  /* 表紙へ戻る導線: 縦画面・デスクトップはヘッダー、横画面はメニュー内 */
+  #menuCoverBtn {
+    background-color: #7fb069; color: #fffdf4;
+    font-size: 15px; font-weight: 900; padding: 7px 14px;
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    #coverBtn { display: none; }
+  }
+  body.force-land #coverBtn { display: none; }
 </style>
 </head>
 <body>
@@ -771,6 +929,7 @@
     <div class="stage-title"><span class="no" id="stageNo">1面</span><span id="stageName"></span></div>
     <button id="menuBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="メニュー">☰<span class="menu-label"> メニュー</span></button>
     <div class="head-btns">
+      <button id="coverBtn" aria-label="表紙に戻る">表紙へ</button>
       <button id="landBtn" aria-pressed="false">横向き表示</button>
       <button id="fsBtn" aria-label="全画面で横向きに表示（おすすめ）">全画面がおすすめ</button>
       <button id="soundBtn" class="on" aria-label="効果音のオンオフ">おと ON</button>
@@ -855,6 +1014,7 @@
         <button id="menuModeAcorn" class="menu-mode" role="tab">どんぐり配達</button>
         <button id="menuModeWalk" class="menu-mode" role="tab">おさんぽ配達</button>
       </div>
+      <button id="menuCoverBtn">表紙に戻る</button>
       <nav class="menu-stages" id="menuStages" aria-label="ステージ選択"></nav>
       <div class="menu-tut">
         <div class="mt-head"><span class="mt-chip">この面のヒント</span><span class="mt-note">面のはじめに盤面の上にも出るよ</span></div>
@@ -880,6 +1040,36 @@
       <button id="guideCloseBtn" class="btn-primary">わかった！遊ぶ</button>
     </div>
   </div>
+
+  <section class="cover-overlay show" id="coverOverlay" aria-label="表紙">
+    <img class="cover-bg" id="coverBg" alt="">
+    <div class="cover-inner">
+      <div class="cover-head">
+        <span class="cover-kicker">どんぐり郵便</span>
+        <h1 class="cover-title">町のちいさな<br>郵便屋さん</h1>
+        <p class="cover-sub">動物や自然の道具で、どんぐりの手紙を赤いポストへ届けよう</p>
+      </div>
+      <div class="cover-cast">
+        <img id="coverSquirrel" alt="手紙を持ったリス郵便局員">
+        <img class="cover-acorn" id="coverAcorn" alt="">
+        <img class="cover-post" id="coverPost" alt="赤いポスト">
+      </div>
+      <div class="cover-actions">
+        <div class="cover-modes" role="tablist" aria-label="モード選択">
+          <button id="coverModeAcorn" class="cover-mode cur" role="tab" aria-selected="true">どんぐり配達<span class="sub">転がる手紙をポストへ</span></button>
+          <button id="coverModeWalk" class="cover-mode" role="tab" aria-selected="false">おさんぽ配達<span class="sub">歩くリスを誘導しよう</span></button>
+        </div>
+        <button id="coverStartBtn">はいたつをはじめる<span class="sub" id="coverStartSub"></span></button>
+        <div class="cover-sub-btns">
+          <button id="coverHowtoBtn">あそびかた</button>
+          <button id="coverFsBtn" aria-label="全画面で横向きに表示（おすすめ）">全画面がおすすめ</button>
+        </div>
+        <div class="cover-record" id="coverRecord"></div>
+        <div class="cover-note cover-note-fs">スマホは横持ち＋全画面がおすすめだよ</div>
+        <div class="cover-note cover-note-land">スマホは横向き表示で盤面いっぱいに大きく遊べるよ</div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -1619,6 +1809,8 @@ var WALK_STAGES = [
 var gameMode = "acorn"; /* acorn / walk */
 var stageIdx = 0;
 var idxByMode = { acorn: 0, walk: 0 };
+var coverOpen = true; /* 表紙（トップページ）を表示中か。開いた直後は表紙から */
+var pendingOpenLog = false; /* 表紙の後ろで開いた面の open 記録は、ゲーム開始時に送る */
 var placedCache = {};
 var mode = "edit"; /* edit / play / fail / clear */
 var placed = [];   /* {id,type,x,y,angle,pairId,squash} */
@@ -1885,6 +2077,7 @@ function applyExtStages(list, opts) {
     if (opts.notify && total > prevTotal) {
       toast("新しい面が追加されたよ！面選択を見てみてね", 3200);
     }
+    if (coverOpen) updateCover(); /* 続きの面の表示を新しい面数に合わせる */
   }
   return { changed: true, acorn: extStageCounts.acorn, walk: extStageCounts.walk };
 }
@@ -3091,8 +3284,10 @@ var el = {};
 ["stageNo","stageName","tutorial","stagePills","startBtn","hintBtn","clearPlaceBtn","controls","selBar","selName",
  "trayItems","tray","toast","failBanner","failReason","clearOverlay","clearStars","clearNote","soundBtn","landBtn","fsBtn","panelBtn",
  "modeAcorn","modeWalk","howto","menuBtn","menuOverlay","menuCloseBtn","menuPrevBtn","menuNextBtn",
- "menuCur","menuModeAcorn","menuModeWalk","menuStages","menuHowto","menuTutorial","menuGuideBtn",
- "toolPop","toolPopImg","toolPopName","toolPopDesc","tutPop","tutPopText","guideOverlay","guideCloseBtn"]
+ "menuCur","menuModeAcorn","menuModeWalk","menuStages","menuHowto","menuTutorial","menuGuideBtn","menuCoverBtn",
+ "toolPop","toolPopImg","toolPopName","toolPopDesc","tutPop","tutPopText","guideOverlay","guideCloseBtn",
+ "coverOverlay","coverBg","coverSquirrel","coverAcorn","coverPost","coverModeAcorn","coverModeWalk",
+ "coverStartBtn","coverStartSub","coverHowtoBtn","coverFsBtn","coverRecord","coverBtn"]
  .forEach(function (id) { el[id] = document.getElementById(id); });
 
 function toast(msg, ms) {
@@ -3131,7 +3326,8 @@ document.addEventListener("pointerdown", function (ev) {
 var tutPopTimer = null;
 function showTutPop() {
   var text = stage().tutorial;
-  if (!text || mode !== "edit") { hideTutPop(); return; }
+  /* 表紙の後ろでは出さない（タイマーが切れてしまう）。ゲーム開始時に出し直す */
+  if (coverOpen || !text || mode !== "edit") { hideTutPop(); return; }
   el.tutPopText.textContent = text;
   el.tutPop.classList.add("show");
   clearTimeout(tutPopTimer);
@@ -3158,6 +3354,8 @@ function guideAlreadySeen() {
 function showGuide() {
   syncViewportVars();
   guideOpen = true;
+  /* 表紙から開いたときは閉じても表紙に戻るので、文言を合わせる */
+  el.guideCloseBtn.textContent = coverOpen ? "わかった！" : "わかった！遊ぶ";
   el.guideOverlay.classList.add("show");
   el.guideCloseBtn.focus();
 }
@@ -3218,7 +3416,14 @@ function loadStage(idx, keepPlaced) {
   attemptsThisStage = 0;
   hintUsedThisStage = false;
   clearLogged = false;
-  logEvent("open");
+  saveProgress(); /* 続きの面として端末に残す */
+  if (coverOpen) {
+    /* 表紙表示中の面の用意では open を送らず、ゲーム開始時に送る */
+    pendingOpenLog = true;
+    updateCover();
+  } else {
+    logEvent("open");
+  }
 }
 function setGameMode(m) {
   if (m === gameMode) return;
@@ -3359,6 +3564,7 @@ function doClear() {
   }
   var rating = Math.min(3, 1 + got);
   if (rating > bestArr()[stageIdx]) bestArr()[stageIdx] = rating;
+  saveProgress(); /* クリアと星の記録を端末に残す（表紙の合計表示にも使う） */
   SND.post();
   setTimeout(function () { SND.clear(); }, 160);
   var post = stage().post;
@@ -3663,6 +3869,9 @@ function updateLandTight() {
   }
   document.body.classList.toggle("land-tight", tight);
   if (!tight) setPanelClosed(false);
+  /* 表紙の並び（縦積み／横並び）は、回転表示中も含めた実効の向きで決める */
+  var effW = force ? h : w, effH = force ? w : h;
+  document.body.classList.toggle("cover-land", effW > effH * 1.08);
 }
 function setPanelClosed(closed) {
   document.body.classList.toggle("panel-closed", !!closed);
@@ -3734,6 +3943,10 @@ function updateFsBtn() {
   var on = !!document.fullscreenElement;
   el.fsBtn.textContent = on ? "全画面やめる" : "全画面がおすすめ";
   el.fsBtn.setAttribute("aria-label", on ? "全画面をやめる" : "全画面で横向きに表示（おすすめ）");
+  if (el.coverFsBtn) {
+    el.coverFsBtn.textContent = on ? "全画面やめる" : "全画面がおすすめ";
+    el.coverFsBtn.setAttribute("aria-label", on ? "全画面をやめる" : "全画面で横向きに表示（おすすめ）");
+  }
 }
 if (fullscreenCapable()) {
   document.body.classList.add("fs-ok");
@@ -3747,7 +3960,7 @@ if (fullscreenCapable()) {
       } catch (e) {}
     }
   });
-  el.fsBtn.addEventListener("click", function () {
+  var toggleFullscreen = function () {
     ensureAudio();
     if (document.fullscreenElement) {
       exitFullscreen();
@@ -3778,7 +3991,9 @@ if (fullscreenCapable()) {
     };
     if (req && req.then) req.then(afterEnter, fallbackRotate);
     else afterEnter();
-  });
+  };
+  el.fsBtn.addEventListener("click", toggleFullscreen);
+  el.coverFsBtn.addEventListener("click", toggleFullscreen);
 }
 /* 横向き中のメニュー: 盤面の上に重ねて開く。面・モードを選んだら閉じて、
    横向き表示のままその面を始める。開いている間はオーバーレイが
@@ -3872,6 +4087,159 @@ el.menuOverlay.addEventListener("pointerdown", function (ev) {
   ev.stopPropagation();
   if (ev.target === el.menuOverlay) closeMenu();
 });
+
+/* ===== 続きとクリア記録（端末に保存） =====
+   前回のモード・面と、各面のベスト評価（星の数）をブラウザ側に残す。
+   表紙の「はいたつをはじめる」はこの続きの面から始まり、クリア数と
+   星の切手の合計も表紙に出る。保存が使えない環境ではその場限りで遊べる */
+var PROGRESS_KEY = "yuubin_progress_v1";
+function saveProgress() {
+  if (logSuppressed) return; /* 検証用フックの実行で記録を上書きしない */
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+      mode: gameMode, idx: idxByMode, best: bestByMode
+    }));
+  } catch (e) { /* 保存できなくてもゲームは止めない */ }
+}
+function loadProgress() {
+  var raw;
+  try { raw = localStorage.getItem(PROGRESS_KEY); } catch (e) { return; }
+  if (!raw) return;
+  var data;
+  try { data = JSON.parse(raw); } catch (e) { return; }
+  if (!data || typeof data !== "object") return;
+  if (data.mode === "acorn" || data.mode === "walk") gameMode = data.mode;
+  ["acorn", "walk"].forEach(function (mk) {
+    var idx = data.idx && data.idx[mk];
+    /* 外部面の読み込み前は面数が分からないので、ここでは大まかにだけ丸める。
+       実際の面数への丸めは外部面の反映時と表紙表示時に行う */
+    if (typeof idx === "number" && isFinite(idx))
+      idxByMode[mk] = Math.max(0, Math.min(199, Math.floor(idx)));
+    var best = data.best && data.best[mk];
+    if (Array.isArray(best)) {
+      best.slice(0, 200).forEach(function (v, i) {
+        if (typeof v === "number" && isFinite(v))
+          bestByMode[mk][i] = Math.max(0, Math.min(3, Math.floor(v)));
+      });
+    }
+  });
+  stageIdx = idxByMode[gameMode];
+}
+
+/* ===== 表紙（トップページ） =====
+   開いたとき最初に出し、「はいたつをはじめる」で続きの面へ入る。
+   ゲーム中からはヘッダーの「表紙へ」（横画面ではメニューの
+   「表紙に戻る」）で戻れる。置いた道具や面の状態はそのまま残る。
+   表紙の絵は盤面と同じ水彩素材を流用する（単一HTML書き出しで
+   画像が二重に埋め込まれないよう、パス文字列は増やさない） */
+el.coverBg.src = IMG_SRC.background;
+el.coverSquirrel.src = IMG_SRC.squirrel;
+el.coverAcorn.src = IMG_SRC.acorn;
+el.coverPost.src = IMG_SRC.postbox;
+function coverTotals() {
+  var clears = 0, stamps = 0;
+  ["acorn", "walk"].forEach(function (mk) {
+    bestByMode[mk].forEach(function (rating) {
+      if (rating > 0) { clears++; stamps += rating - 1; }
+    });
+  });
+  return { clears: clears, stamps: stamps };
+}
+function updateCover() {
+  if (!el.coverStartBtn) return;
+  el.coverModeAcorn.classList.toggle("cur", !isWalk());
+  el.coverModeWalk.classList.toggle("cur", isWalk());
+  el.coverModeAcorn.setAttribute("aria-selected", !isWalk() ? "true" : "false");
+  el.coverModeWalk.setAttribute("aria-selected", isWalk() ? "true" : "false");
+  var idx = Math.min(idxByMode[gameMode], stageList().length - 1);
+  var st = stageList()[idx];
+  el.coverStartSub.textContent =
+    (isWalk() ? "おさんぽ配達 " : "どんぐり配達 ") + (idx + 1) + "面「" + st.name + "」から";
+  var totals = coverTotals();
+  if (totals.clears > 0) {
+    el.coverRecord.innerHTML =
+      "はいたつ完了 " + totals.clears + "面 ・ 星の切手 <span class=\"star\">★</span>×" + totals.stamps;
+    el.coverRecord.classList.add("show");
+  } else {
+    el.coverRecord.classList.remove("show");
+  }
+}
+/* 表紙表示中は後ろのゲーム側へフォーカスやタップが回らないようにする
+   （あそびかたの案内だけは表紙の上に出るので対象外） */
+function setGameInert(on) {
+  document.querySelectorAll(
+    ".wrap > :not(.cover-overlay):not(.guide-overlay):not(.menu-overlay)"
+  ).forEach(function (node) { node.inert = !!on; });
+}
+function enterGame() {
+  if (!coverOpen) return;
+  ensureAudio();
+  coverOpen = false;
+  el.coverOverlay.classList.remove("show");
+  setGameInert(false);
+  syncViewportVars();
+  if (pendingOpenLog) {
+    /* 表紙の後ろで用意していた面を「開いた」のは今この瞬間 */
+    pendingOpenLog = false;
+    stageOpenedAt = Date.now();
+    attemptsThisStage = 0;
+    hintUsedThisStage = false;
+    clearLogged = false;
+    logEvent("open");
+  }
+  showTutPop(); /* 横画面では文章ヒントの帯をここで出す */
+  maybeShowFirstGuide(); /* 初回案内は表紙ではなくゲームに入ってから */
+}
+function showCover() {
+  if (coverOpen) return;
+  ensureAudio();
+  closeMenu();
+  if (mode !== "edit") backToEdit(); /* 走っている配達は表紙の後ろで進めない */
+  cachePlaced();
+  hideToolPop();
+  hideTutPop();
+  coverOpen = true;
+  updateCover();
+  syncViewportVars();
+  el.coverOverlay.classList.add("show");
+  setGameInert(true);
+  el.coverStartBtn.focus({ preventScroll: true });
+}
+function setCoverMode(m) {
+  if (m === gameMode) { updateCover(); return; }
+  cachePlaced();
+  gameMode = m;
+  /* 表紙の後ろでそのモードの続きの面を用意する（open は開始時に送る） */
+  loadStage(Math.min(idxByMode[m], stageList().length - 1), true);
+  updateCover();
+}
+el.coverStartBtn.addEventListener("click", function (ev) {
+  ev.currentTarget.blur();
+  enterGame();
+});
+el.coverModeAcorn.addEventListener("click", function (ev) {
+  ensureAudio();
+  ev.currentTarget.blur();
+  setCoverMode("acorn");
+});
+el.coverModeWalk.addEventListener("click", function (ev) {
+  ensureAudio();
+  ev.currentTarget.blur();
+  setCoverMode("walk");
+});
+el.coverHowtoBtn.addEventListener("click", function (ev) {
+  ensureAudio();
+  ev.currentTarget.blur();
+  showGuide(); /* 案内は表紙の上に出て、閉じると表紙に戻る */
+});
+el.coverBtn.addEventListener("click", function (ev) {
+  ev.currentTarget.blur();
+  showCover();
+});
+el.menuCoverBtn.addEventListener("click", function (ev) {
+  ev.currentTarget.blur();
+  showCover();
+});
 /* 実際に画面が横向きになったら（回転できる環境では）回転表示を解除して通常の横レイアウトに戻す */
 var landMq = window.matchMedia("(orientation: landscape)");
 function onLandMqChange(ev) {
@@ -3897,6 +4265,7 @@ window.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") closeMenu();
     return;
   }
+  if (coverOpen) return; /* 表紙のボタンは通常のキー操作で押せる */
   if (ev.key === " " || ev.key === "Enter") {
     if (mode === "edit") { ev.preventDefault(); startPlay(); }
     else if (mode === "play" || mode === "fail") { ev.preventDefault(); backToEdit(); }
@@ -5409,7 +5778,7 @@ function loop(time) {
 /* ================= 検証用フック ================= */
 window.__postGame = {
   state: function () {
-    return { gameMode: gameMode, stage: stageIdx, mode: mode, placed: placed.length,
+    return { gameMode: gameMode, stage: stageIdx, mode: mode, placed: placed.length, coverOpen: coverOpen,
              acorn: acorn ? { x: Math.round(acorn.x), y: Math.round(acorn.y) } : null,
              walker: walker ? { x: Math.round(walker.x), y: Math.round(walker.y), dir: walker.dir, onGround: walker.onGround,
                                 bubble: !!walker.bubble, chase: !!walker.chase, web: !!walker.web } : null,
@@ -5476,10 +5845,13 @@ window.__postGame = {
   }
 };
 
+loadProgress(); /* 前回の続き（モード・面・クリア記録）を読み込む */
 loadCachedExtStages(); /* キャッシュの外部面を先に使ってすぐ遊べるようにする */
-logEvent("visit");
-loadStage(0);
-maybeShowFirstGuide();
+logEvent("visit"); /* 表紙を開いた時点で visit。面の open はゲーム開始時に送る */
+loadStage(Math.min(idxByMode[gameMode], stageList().length - 1), true);
+updateCover();
+setGameInert(true); /* 表紙から始まるので、後ろのゲームは無効化しておく */
+el.coverStartBtn.focus({ preventScroll: true });
 requestAnimationFrame(loop);
 fetchExtStages(); /* 裏で最新を取りに行き、新しい面があれば追加する */
 </script>
