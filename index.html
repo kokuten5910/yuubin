@@ -74,8 +74,6 @@
   .mode-tabs { display: flex; gap: 8px; justify-content: center; width: 100%; }
   .mode-tab { flex: 1; min-width: 0; max-width: 250px; font-size: 16px; font-weight: 900; padding: 9px 10px; opacity: .72; }
   .mode-tab.cur { background-color: #7fb069; color: #fffdf4; opacity: 1; transform: rotate(-1deg) scale(1.03); }
-  .mode-tab.prank-tab { background-color: #f3e8ff; border-style: dashed; }
-  .mode-tab.prank-tab.cur { background-color: #8e6cc8; color: #fffdf4; }
   .mode-tab .sub { display: block; font-size: 11px; font-weight: 700; opacity: .85; }
   .pill-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .pill {
@@ -88,6 +86,9 @@
   .pill.hard.cur { background-color: #d97a4a; color: #fffdf4; }
   .pill .stars { color: #e8a020; font-size: 12px; letter-spacing: 1px; }
   .pill.cur .stars { color: #ffe9a8; }
+  /* いたずらスタンプ済みの面だけに付く小さな紫の印（未達成の面には出ない） */
+  .pill .prank-mark, .menu-stage .prank-mark { color: #8e6cc8; font-size: 11px; }
+  .pill.cur .prank-mark, .menu-stage.cur .prank-mark { color: #e6d9ff; }
   .tutorial {
     width: 100%; max-width: 900px; background-color: #fffdf4;
     background-image: repeating-linear-gradient(115deg, rgba(176,137,84,.06) 0 2px, transparent 2px 7px);
@@ -198,6 +199,17 @@
   .fail-banner.show { display: block; }
   .fail-banner .big { font-size: 24px; font-weight: 900; color: #d94f3d; }
   .fail-banner .sub { font-size: 14px; font-weight: 700; margin: 2px 0 8px; }
+  /* 隠し目標のいたずらスタンプを取ったときの失敗バナー（配達は失敗のまま） */
+  .fail-banner.prank { border-color: #8e6cc8; background: #faf5ff; transform: translateX(-50%) rotate(-2.5deg); }
+  .fail-banner.prank .big { color: #654a94; }
+  .fail-prank {
+    display: none; margin: 0 auto 8px; width: max-content; max-width: 92%;
+    background: #8e6cc8; color: #fffdf4; border: 2.5px solid #654a94;
+    border-radius: 999px; padding: 3px 14px;
+    font-size: 13px; font-weight: 900; line-height: 1.35;
+    box-shadow: 2px 2px 0 rgba(101,74,148,.55); transform: rotate(-1deg);
+  }
+  .fail-prank.show { display: block; }
   .clear-overlay {
     position: absolute; inset: 0; display: none; z-index: 7;
     align-items: center; justify-content: center; flex-direction: column; gap: 10px;
@@ -590,12 +602,9 @@
   .menu-modes { display: flex; gap: 8px; }
   .menu-mode { flex: 1; min-width: 0; font-size: 14px; font-weight: 900; padding: 7px 3px; opacity: .72; white-space: nowrap; }
   .menu-mode.cur { background-color: #7fb069; color: #fffdf4; opacity: 1; transform: rotate(-.6deg) scale(1.02); }
-  .menu-mode.prank-mode { background-color: #f3e8ff; border-style: dashed; }
-  .menu-mode.prank-mode.cur { background-color: #8e6cc8; color: #fffdf4; }
   .menu-stages {
     display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
   }
-  .menu-stages.prank-stages { grid-template-columns: repeat(3, 1fr); }
   .menu-stage {
     min-height: 38px; padding: 3px 2px; font-size: 15px; line-height: 1.15;
     border-radius: 999px 920px 999px 940px / 920px 999px 940px 999px;
@@ -752,6 +761,7 @@
   }
   .nb-foot { text-align: center; font-weight: 900; font-size: 14px; color: #6b4f36; }
   .nb-foot .sub { display: block; font-size: 12px; font-weight: 700; color: #8a6d4f; margin-top: 1px; }
+  .nb-foot .nb-prank { color: #654a94; font-weight: 900; }
   @media (orientation: landscape) and (max-height: 560px) {
     .notebook-panel { padding: 8px 14px 10px; gap: 6px; }
     .nb-title { font-size: 18px; }
@@ -1218,15 +1228,15 @@
   #coverFsBtn { display: none; flex: 1.35 1 auto; background-color: #ffd968; }
   body.fs-ok #coverFsBtn { display: block; }
   body.force-land #coverFsBtn { display: none; }
-  /* いたずら配達の入口: 本編の選択を邪魔しない小さな破線ボタン */
-  #coverPrankBtn {
-    align-self: center; min-height: 36px; padding: 4px 16px 3px;
-    background-color: rgba(243,232,255,.94); border-style: dashed; border-color: #8e6cc8;
-    color: #654a94; font-size: 13.5px; font-weight: 900; line-height: 1.25;
-    transform: rotate(.6deg); box-shadow: 2px 2.5px 0 rgba(101,74,148,.55);
+  /* いたずらスタンプの集計: 1つでも集めたら表紙に小さく出す（未発見の間は隠す） */
+  .cover-prank-record {
+    display: none; align-self: center; text-align: center;
+    font-weight: 900; font-size: 12.5px; color: #654a94;
+    background: rgba(243,232,255,.94); border: 2px dashed #8e6cc8;
+    border-radius: 999px; padding: 2px 14px;
+    box-shadow: 2px 2px 0 rgba(101,74,148,.45); transform: rotate(.6deg);
   }
-  #coverPrankBtn .sub { display: block; font-size: 10.5px; font-weight: 700; opacity: .86; }
-  body.cover-land #coverPrankBtn { min-height: 32px; padding: 3px 14px 2px; font-size: 12.5px; }
+  .cover-prank-record.show { display: block; }
   .cover-record {
     display: none; align-self: center; text-align: center;
     font-weight: 900; font-size: 13px; color: #6b4f36;
@@ -1359,7 +1369,6 @@
   <div class="mode-tabs" role="tablist" aria-label="モード選択">
     <button id="modeAcorn" class="mode-tab cur" role="tab" aria-selected="true">どんぐり配達<span class="sub">転がる手紙をポストへ</span></button>
     <button id="modeWalk" class="mode-tab" role="tab" aria-selected="false">おさんぽ配達<span class="sub">歩くリスを誘導しよう</span></button>
-    <button id="modePrank" class="mode-tab prank-tab" role="tab" aria-selected="false">いたずら配達<span class="sub">わざと失敗させよう</span></button>
   </div>
   <nav class="pill-row" id="stagePills" aria-label="ステージ選択"></nav>
   <div class="tutorial" id="tutorial"></div>
@@ -1384,6 +1393,7 @@
     <div class="fail-banner" id="failBanner">
       <div class="big" id="failBig">おしい！</div>
       <div class="sub" id="failReason"></div>
+      <div class="fail-prank" id="failPrank"></div>
       <button id="failRetryBtn" class="btn-green">やり直す</button>
     </div>
     <div class="clear-overlay" id="clearOverlay">
@@ -1438,7 +1448,6 @@
       <div class="menu-modes" role="tablist" aria-label="モード選択">
         <button id="menuModeAcorn" class="menu-mode" role="tab">どんぐり配達</button>
         <button id="menuModeWalk" class="menu-mode" role="tab">おさんぽ配達</button>
-        <button id="menuModePrank" class="menu-mode prank-mode" role="tab">いたずら配達</button>
       </div>
       <button id="menuCoverBtn">表紙に戻る</button>
       <nav class="menu-stages" id="menuStages" aria-label="ステージ選択"></nav>
@@ -1482,7 +1491,7 @@
         <div class="sun">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div>
       </div>
       <div class="nb-grid" id="nbGrid"></div>
-      <div class="nb-foot"><span id="nbTotal"></span><span class="sub">1面でもはいたつできた日に印が付くよ。休んだ日があっても消えないよ</span></div>
+      <div class="nb-foot"><span id="nbTotal"></span><span class="sub">1面でもはいたつできた日に印が付くよ。休んだ日があっても消えないよ</span><span class="sub nb-prank" id="nbPrank"></span></div>
     </div>
   </div>
 
@@ -1539,7 +1548,7 @@
           <button id="coverPostcardBtn">絵はがき<span class="pc-badge" id="coverPostcardBadge" aria-hidden="true"></span></button>
           <button id="coverFsBtn" aria-label="全画面で横向きに表示（おすすめ）">全画面がおすすめ</button>
         </div>
-        <button id="coverPrankBtn" aria-label="いたずら配達のおためしモードで遊ぶ"><span id="coverPrankMain">いたずら配達（おためし）</span><span class="sub" id="coverPrankSub">わざと失敗させると成功だよ・全3面</span></button>
+        <div class="cover-prank-record" id="coverPrankRecord"></div>
         <div class="cover-record" id="coverRecord"></div>
         <div class="cover-tomorrow"><span class="env"><svg width="24" height="17" viewBox="0 0 30 21" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="18" rx="3" fill="#b08954" stroke="#6b4f36" stroke-width="2.2"/><path d="M2.5 3 L15 12 L27.5 3" fill="none" stroke="#fff8ea" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>明日のおたより：明日の朝、新しい面が2つ届く予定だよ</span></div>
         <div class="cover-note cover-note-fs">スマホは横持ち＋全画面がおすすめだよ</div>
@@ -2319,68 +2328,10 @@ var WALK_STAGES = [
   }
 ];
 
-/* ================= いたずら配達（おためし）ステージ =================
-   本編とは別の試作モード。わざと失敗条件を起こすと成功になる。
-   kind は物理の種類（walk=歩くリス／acorn=転がる手紙）、goalType は
-   成功条件。星の切手は置かず、クリア記録も本編とは別に保存する。
-   ポストに届いたら成功ではなく、やさしい失敗として扱う。 */
-var PRANK_STAGES = [
-  {
-    name: "落としてやったー",
-    kind: "walk", goalType: "fall",
-    tutorial: "いたずら目標：川に落とさず、吊り橋で川を越えてから、右の地面の輪の中へ高いところから落として、リスに目を回してもらおう。水に落ちたりポストに届いたら失敗だよ。ヒントは、吊り橋を崖の先へかける置き方だよ。",
-    start: { x: 80, y: 220 }, post: { x: 850, y: 540 },
-    terrain: [
-      { x: -20, y: 220, w: 390, h: 380, kind: "cliff" },
-      { x: 610, y: 540, w: 310, h: 80, kind: "ground" }
-    ],
-    water: { x: 370, y: 568, w: 240 },
-    items: [{ type: "bridge", count: 1 }, { type: "sheep", count: 1 }],
-    stars: [],
-    hints: [{ type: "bridge", x: 470, y: 214, angle: 0 }],
-    goal: { x1: 630, x2: 815, y: 540, label: "ここへ落としてね" },
-    successText: "目を回しちゃった！いたずら成功",
-    postFailText: "届いちゃった！今日は地面へ落としてみよう"
-  },
-  {
-    name: "川にぽちゃん",
-    kind: "acorn", goalType: "river",
-    tutorial: "いたずら目標：どんぐりの手紙をポストではなく川に落として、ぽちゃんさせよう。ポストに届いたら失敗だよ。ヒントは、木の枝を右下がりの坂にして、手紙を崖の先から川へ転がす置き方だよ。",
-    start: { x: 120, y: 64 }, post: { x: 820, y: 540 },
-    terrain: [
-      { x: -20, y: 390, w: 360, h: 210, kind: "cliff" },
-      { x: 640, y: 540, w: 280, h: 80, kind: "ground" }
-    ],
-    water: { x: 340, y: 568, w: 300 },
-    items: [{ type: "branch", count: 2 }, { type: "frog", count: 1 }],
-    stars: [],
-    hints: [{ type: "branch", x: 180, y: 270, angle: 15 }],
-    goal: { x: 490, y: 568, label: "ぽちゃんゾーン" },
-    successText: "ぽちゃん！川に落としてやったー",
-    postFailText: "届いちゃった！今日は川へぽちゃんしよう"
-  },
-  {
-    name: "ハチで逆走",
-    kind: "walk", goalType: "bee",
-    tutorial: "いたずら目標：ポストへ歩くリスをハチの巣で驚かせて、逆向きに走らせ、左の旗まで戻そう。ポストに届いたら失敗だよ。ヒントは、ハチの巣をポストの手前に置くことだよ。",
-    start: { x: 430, y: 540 }, post: { x: 820, y: 540 },
-    terrain: [
-      { x: -20, y: 540, w: 940, h: 80, kind: "ground" }
-    ],
-    items: [{ type: "beenest", count: 1 }],
-    stars: [],
-    hints: [{ type: "beenest", x: 650, y: 470, angle: 0 }],
-    goal: { x: 150, y: 540, label: "旗まで戻してね" },
-    successText: "ハチで逆走成功！旗まで戻ってきたよ",
-    postFailText: "届いちゃった！ハチで逆向きに走らせよう"
-  }
-];
-
 /* ================= 状態 ================= */
-var gameMode = "acorn"; /* acorn / walk / prank */
-var lastNormalMode = "acorn"; /* 表紙の本編の続き用（いたずら中も保持） */
+var gameMode = "acorn"; /* acorn / walk */
 var stageIdx = 0;
-var idxByMode = { acorn: 0, walk: 0, prank: 0 };
+var idxByMode = { acorn: 0, walk: 0 };
 var coverOpen = true; /* 表紙（トップページ）を表示中か。開いた直後は表紙から */
 var pendingOpenLog = false; /* 表紙の後ろで開いた面の open 記録は、ゲーム開始時に送る */
 var placedCache = {};
@@ -2393,9 +2344,125 @@ var bestByMode = {
   acorn: STAGES.map(function () { return 0; }),
   walk: WALK_STAGES.map(function () { return 0; })
 };
-/* いたずら成功の記録は本編の星・クリア数に混ぜず、別キーで保存する */
-var prankBest = PRANK_STAGES.map(function () { return 0; });
-var prankState = { bee: false };
+/* ===== 隠し目標「いたずらスタンプ」 =====
+   通常面の中で、配達としては失敗になることをわざと起こすと、その面の
+   いたずらスタンプが付く（おさんぽ=水に落とさず高いところから落ちて
+   目を回す／どんぐり=星の切手を2つ集めてから手紙を水に落とす。
+   どんぐりは水に落とすだけだと簡単な面が多いため、切手2つを条件に
+   した。どのルート・道具でも、切手2つ＋水落ちなら成功）。
+   どの面で取れるかは伏せ、取れた面にだけ面選択で小さな印を出す。
+   集計の分母は「達成できる面」だけにする。内蔵面はシミュレーション
+   探索で達成を確認できた面を下の表に持ち（水のない面や落差の足りない
+   面は対象外）、外部面は地形・水・道具から判定する。探索で達成
+   できなかった既存の外部面は、面の形そのもののキーで除外する。
+   対象外の面でも、もし達成できたらスタンプは付き、その面も分母に
+   入る（既に持っているスタンプが数から消えることはない）。
+   記録は本編の星・クリア数とは別キーで端末にだけ保存し、外部へは送らない */
+var prankStamps = {
+  acorn: STAGES.map(function () { return false; }),
+  walk: WALK_STAGES.map(function () { return false; })
+};
+var lastFailPrank = null; /* 直近の失敗がいたずら判定だったか（"fall"/"water"） */
+var lastFailPrankNear = false; /* 切手1つで水に落とした「あと少し」表示だったか */
+/* 内蔵面のうち、いたずらスタンプを達成できる面（探索で確認済み） */
+var PRANK_BUILTIN_TARGETS = {
+  /* どんぐり内蔵18面: 切手2つ＋水落ちができた面だけ true */
+  acorn: [true, false, true, false, false, false, true, true, false, true,
+          false, true, true, true, false, true, false, true],
+  /* おさんぽ内蔵16面: 水に落とさず落下ダメージが出せた面だけ true */
+  walk: [false, false, true, false, true, false, false, true,
+         false, true, false, true, true, true, true, true]
+};
+/* 既存の外部面のうち、探索で達成できなかった面のキー（prankStageKey）。
+   面の形が変わればキーも変わるので、直された面は自動で対象に戻る。
+   おさんぽ17面「カメさんの帰り道」・20面「カエルからしゃぼん玉へ」・
+   21面「ちょうちょと吊り橋の道」が対象外（どんぐり外部面は、水のない
+   19面「モグラのしゃぼん玉便」だけが判定で対象外になる） */
+var PRANK_EXT_EXCLUDED = {
+  acorn: {},
+  walk: {
+    "[[[-20,540,530,80,\"ground\"],[700,540,150,80,\"ground\"],[695,430,130,14,\"platform\"]],[510,568,390],[[\"turtle\",1],[\"signpost\",1],[\"stairs\",1]],[[610,455],[760,470]],[70,540],[750,430]]": true,
+    "[[[-20,540,380,80,\"ground\"],[650,540,150,80,\"ground\"],[800,380,120,240,\"cliff\"]],[360,568,290],[[\"frog\",1],[\"bubble\",1]],[[510,240],[645,365]],[70,540],[855,380]]": true,
+    "[[[-20,540,400,80,\"ground\"],[40,456,300,14,\"platform\"],[560,456,340,14,\"platform\"]],[380,568,520],[[\"stairs\",1],[\"butterfly\",1],[\"bridge\",1]],[[150,378],[450,390]],[218,540],[820,456]]": true
+  }
+};
+function prankStageKey(s) {
+  return JSON.stringify([
+    s.terrain.map(function (r) { return [r.x, r.y, r.w, r.h, r.kind]; }),
+    s.water ? [s.water.x, s.water.y, s.water.w] : null,
+    s.items.map(function (d) { return [d.type, d.count]; }),
+    s.stars.map(function (p) { return [p.x, p.y]; }),
+    [s.start.x, s.start.y], [s.post.x, s.post.y]
+  ]);
+}
+/* 外部面がいたずらスタンプの対象になりうるかを、地形・水・道具から判定する。
+   判定できない面は対象に含める（達成できたらスタンプが付く） */
+function prankExtEligible(mk, s) {
+  if (mk === "acorn") {
+    /* 水がないか、星の切手が2つ未満の面では条件を満たせない */
+    return !!(s.water && s.stars && s.stars.length >= 2);
+  }
+  /* おさんぽ: 落差235px超の落下が起こりうるかを見積もる。
+     地形の落差に、道具で登れる高さの目安を足して判定する */
+  if (!s.terrain.length) return false;
+  var high = s.start.y, low = -Infinity;
+  s.terrain.forEach(function (r) {
+    if (r.y < high) high = r.y;
+    if (r.y > low) low = r.y;
+  });
+  var climb = 0;
+  s.items.forEach(function (d) {
+    if (d.type === "stairs") climb += 130 * d.count;
+    else if (d.type === "frog" || d.type === "bubble" || d.type === "dandelion")
+      climb += 260 * d.count;
+    else if (d.type === "gear") climb += 140 * d.count;
+    else if (d.type === "bridge" || d.type === "conveyor" ||
+             d.type === "seesaw" || d.type === "drybranch" ||
+             d.type === "turtle" || d.type === "butterfly" ||
+             d.type === "beenest" || d.type === "sheep" || d.type === "branch")
+      climb += 90 * d.count;
+  });
+  return (low - high) + climb > 235;
+}
+function prankStageEligible(mk, i) {
+  var list = mk === "walk" ? WALK_STAGES : STAGES;
+  var s = list[i];
+  if (!s) return false;
+  if (i < BUILTIN_STAGE_COUNTS[mk]) return !!PRANK_BUILTIN_TARGETS[mk][i];
+  if (PRANK_EXT_EXCLUDED[mk][prankStageKey(s)]) return false;
+  return prankExtEligible(mk, s);
+}
+function syncPrankStampArrays() {
+  [["acorn", STAGES], ["walk", WALK_STAGES]].forEach(function (pair) {
+    var arr = prankStamps[pair[0]];
+    while (arr.length < pair[1].length) arr.push(false);
+  });
+}
+/* 分母は達成できる面の数。対象外でも既にスタンプを持つ面は数に入れる */
+function prankStampTotal() {
+  var n = 0;
+  [["acorn", STAGES], ["walk", WALK_STAGES]].forEach(function (pair) {
+    for (var i = 0; i < pair[1].length; i++)
+      if (prankStageEligible(pair[0], i) || prankStamps[pair[0]][i]) n++;
+  });
+  return n;
+}
+function prankStampCount() {
+  var n = 0;
+  [["acorn", STAGES], ["walk", WALK_STAGES]].forEach(function (pair) {
+    for (var i = 0; i < pair[1].length; i++) if (prankStamps[pair[0]][i]) n++;
+  });
+  return n;
+}
+function hasPrankStamp(mk, i) { return !!(prankStamps[mk] && prankStamps[mk][i]); }
+/* 今の面のいたずらスタンプを付ける。既に持っていれば重複させない */
+function awardPrankStamp() {
+  syncPrankStampArrays();
+  var isNew = !prankStamps[gameMode][stageIdx];
+  prankStamps[gameMode][stageIdx] = true;
+  if (isNew) savePrankStamps();
+  return { isNew: isNew, count: prankStampCount(), total: prankStampTotal() };
+}
 var walker = null;
 var gearRot = 0, beltOff = 0;
 var acorn = null;
@@ -2408,13 +2475,9 @@ var phaseClock = 0; /* ちょうちょ・しゃぼん玉の揺れ用（配置中
 var dragState = null; /* {kind:'placed'|'new', item, dx,dy, startX,startY, moved, origX,origY, valid} */
 var toastTimer = null;
 
-function stageList() {
-  return gameMode === "walk" ? WALK_STAGES :
-         gameMode === "prank" ? PRANK_STAGES : STAGES;
-}
+function stageList() { return gameMode === "walk" ? WALK_STAGES : STAGES; }
 function stage() { return stageList()[stageIdx]; }
-function bestArr() { return gameMode === "prank" ? prankBest : bestByMode[gameMode]; }
-function isPrank() { return gameMode === "prank"; }
+function bestArr() { return bestByMode[gameMode]; }
 function stageKind() {
   var s = stage();
   return s && s.kind ? s.kind : gameMode;
@@ -2453,8 +2516,8 @@ function getAnonId() {
   return logAnonId;
 }
 function logEvent(event, extra) {
-  /* いたずら配達はおためしなので、外部の集計へは一切送らない */
-  if (isPrank() || logDisabled || logSuppressed || typeof fetch !== "function") return;
+  /* いたずらスタンプの達成はここでは送らない（端末内だけの記録） */
+  if (logDisabled || logSuppressed || typeof fetch !== "function") return;
   try {
     var payload = {
       anon_id: getAnonId(),
@@ -2620,7 +2683,7 @@ function applyExtStages(list, opts) {
   }
   /* プレイ中の外部面そのものが変わる場合は、面を離れるまで反映を待つ
      （追加だけ・他の面の変更はそのまま反映してよい） */
-  if (!opts.force && gameMode !== "prank" && mode !== "edit" && stageIdx >= BUILTIN_STAGE_COUNTS[gameMode]) {
+  if (!opts.force && mode !== "edit" && stageIdx >= BUILTIN_STAGE_COUNTS[gameMode]) {
     var curNew = clean[gameMode][stageIdx - BUILTIN_STAGE_COUNTS[gameMode]];
     if (JSON.stringify(stageList()[stageIdx]) !== JSON.stringify(curNew)) {
       pendingExtStages = list;
@@ -2637,6 +2700,8 @@ function applyExtStages(list, opts) {
     var best = bestByMode[mk];
     if (best.length > arr.length) best.length = arr.length;
     while (best.length < arr.length) best.push(0);
+    /* いたずらスタンプも外部面の分まで対象を広げる（既存の印は消さない） */
+    while (prankStamps[mk].length < arr.length) prankStamps[mk].push(false);
     Object.keys(placedCache).forEach(function (k) {
       var parts = k.split(":");
       if (parts[0] === mk && Number(parts[1]) >= BUILTIN_STAGE_COUNTS[mk]) {
@@ -2650,11 +2715,7 @@ function applyExtStages(list, opts) {
   pendingExtStages = null;
   applyingExtStages = false;
   if (opts.refreshUI && el.stagePills) {
-    if (gameMode === "prank") {
-      /* 外部面の更新でいたずら面を開き直したり番号をずらしたりしない */
-      updatePills();
-      if (menuOpen) updateMenu();
-    } else if (stageIdx >= stageList().length) {
+    if (stageIdx >= stageList().length) {
       loadStage(stageList().length - 1, true);
     } else if (stageIdx >= BUILTIN_STAGE_COUNTS[gameMode] && mode === "edit") {
       loadStage(stageIdx, false); /* 表示中の外部面を新しい定義で開き直す */
@@ -2825,8 +2886,7 @@ function extSeenDate(mk, stageDef) {
 /* 追加面の未クリア状況。今日届いた分を優先して行き先を決める */
 function dailyBadgeInfo() {
   var today = todayKey();
-  var order = (gameMode === "walk" || (gameMode === "prank" && lastNormalMode === "walk"))
-    ? ["walk", "acorn"] : ["acorn", "walk"];
+  var order = gameMode === "walk" ? ["walk", "acorn"] : ["acorn", "walk"];
   var extTotal = 0, uncleared = [], todayUncleared = [];
   order.forEach(function (mk) {
     var arr = mk === "walk" ? WALK_STAGES : STAGES;
@@ -2876,7 +2936,6 @@ function goToNewStage() {
   ensureAudio();
   cachePlaced();
   if (info.target.mode !== gameMode) gameMode = info.target.mode;
-  lastNormalMode = info.target.mode;
   loadStage(info.target.idx, true); /* 表紙表示中なので open は開始時に送る */
   enterGame();
 }
@@ -2924,6 +2983,8 @@ function renderNotebook() {
   }
   el.nbTotal.textContent = "印は全部で " + data.stamps.length + " 日分" +
     (monthStamps > 0 ? "（この月は " + monthStamps + " 日）" : "");
+  el.nbPrank.textContent = "✿ いたずらスタンプ " + prankStampCount() +
+    " / 全" + prankStampTotal() + "面";
 }
 function showNotebook() {
   ensureAudio();
@@ -3690,7 +3751,8 @@ function resetRun() {
             frogCd: 0, moleCd: 0, squirrelCd: 0, contact: false, inWind: false,
             bubble: null, bubbleCd: 0, web: null, webCd: 0, sheepCd: 0 };
   starsGot = stage().stars.map(function () { return false; });
-  prankState = { bee: false };
+  lastFailPrank = null;
+  lastFailPrankNear = false;
   trail = []; runSteps = 0; stopSteps = 0;
   switchOn = false; bridgeT = 0; peckT = 0;
   walker = { x: st.x, y: st.y, vx: 0, vy: 0, dir: 1, onGround: true,
@@ -4143,18 +4205,6 @@ function stepPhysics() {
     if (now2 - lastRollSnd > 230) { lastRollSnd = now2; SND.roll(speed); }
   }
 
-  /* いたずら「川にぽちゃん」: 川へ落ちたら成功 */
-  var prankWater = stage().water;
-  if (isPrank() && stage().goalType === "river" && prankWater &&
-      acorn.x > prankWater.x && acorn.x < prankWater.x + prankWater.w &&
-      acorn.y > prankWater.y + 8) {
-    SND.splash();
-    spawnParticles(acorn.x, prankWater.y + 4, 22, ["#8fc7dd", "#cdeaf5", "#ffffff"], 3.8, 40, 0.18, 4.6);
-    doClear();
-    recordTrail();
-    return;
-  }
-
   /* ゴール判定（ポストの投入口センサー） */
   var post = stage().post;
   if (Math.abs(acorn.x - post.x) < 44 && acorn.y > post.y - 108 && acorn.y < post.y + 10) {
@@ -4162,15 +4212,34 @@ function stepPhysics() {
     recordTrail();
     return;
   }
-  /* 失敗判定 */
-  if (acorn.y > H - 14) {
-    if (stage().water) { SND.splash(); spawnParticles(acorn.x, H - 26, 16, ["#8fc7dd", "#cdeaf5"], 3.4, 34, 0.18, 4.4); }
-    doFail(stage().water ? "水に落ちちゃった…" : "落ちちゃった…");
+  /* 失敗判定。星の切手を2つ集めてから水（川）に落ちたら、隠し目標の
+     いたずらスタンプ。切手が足りない水落ち・水の外への落下では付かない
+     （配達としてはどちらも失敗のまま）。切手1つのときは「あと少し」だけ
+     知らせる */
+  var wtrA = stage().water;
+  var inWater = !!(wtrA && acorn.x > wtrA.x && acorn.x < wtrA.x + wtrA.w &&
+                   acorn.y > wtrA.y + 8);
+  if (inWater || acorn.y > H - 14) {
+    if (inWater) {
+      SND.splash();
+      spawnParticles(acorn.x, wtrA.y + 4, 20, ["#8fc7dd", "#cdeaf5", "#ffffff"], 3.6, 38, 0.18, 4.6);
+      var prankStars = starsGot.filter(Boolean).length;
+      if (prankStars >= 2) {
+        doFail("ぽちゃん！どんぐりの手紙が水に落ちちゃった…", "water");
+      } else {
+        doFail("ぽちゃん！どんぐりの手紙が水に落ちちゃった…", null, prankStars === 1);
+      }
+    } else {
+      doFail("落ちちゃった…");
+    }
     return;
   }
   if (runSteps > 70 && speed < 0.45) {
     stopSteps++;
-    if (stopSteps > 150) { doFail("止まっちゃった…道具の置き方を変えてみよう"); return; }
+    if (stopSteps > 150) {
+      doFail("止まっちゃった…道具の置き方を変えてみよう");
+      return;
+    }
   } else stopSteps = 0;
   if (runSteps > 1750) { doFail("時間がかかっちゃった…"); return; }
   recordTrail();
@@ -4510,17 +4579,10 @@ function stepWalker() {
         } else {
           spawnParticles(wk.x, wk.y - 2, 6, ["#e8d9b8", "#fff3d6"], 1.6, 20, 0.08, 3.2);
           if (drop > 235 && !wk.softLand) {
-            if (isPrank() && stage().goalType === "fall") {
-              var fallGoal = stage().goal;
-              if (wk.x >= fallGoal.x1 && wk.x <= fallGoal.x2) {
-                spawnParticles(wk.x, wk.y - 72, 18, ["#ffd968", "#f2a7c3", "#fff3d6"], 2.6, 42, 0.04, 4);
-                doClear();
-              } else {
-                doFail("落とす場所がちがった…輪の中へ落としてみよう");
-              }
-            } else {
-              doFail("高いところから落ちちゃった…");
-            }
+            /* 水に落とさず地面へ高いところから落ちて目を回したら、
+               隠し目標のいたずらスタンプ（配達としては失敗のまま。
+               ひつじ・しゃぼん玉・クモの巣で受け止めたときは付かない） */
+            doFail("目を回しちゃった！高いところから落ちちゃった…", "fall");
             recordWalkTrail(); return;
           }
           wk.softLand = false;
@@ -4574,9 +4636,8 @@ function stepWalker() {
       wk.dir = wk.x < it.x ? -1 : 1;
       wk.panic = 75;
       it.cd = 420;
-      if (isPrank() && stage().goalType === "bee") prankState.bee = true;
       SND.bee();
-      toast(isPrank() && stage().goalType === "bee" ? "ハチだ！逆向きに走れー！" : "ハチだ！にげてー！");
+      toast("ハチだ！にげてー！");
       spawnParticles(it.x, it.y + 18, 14, ["#ffd968", "#5b4636", "#fff3d6"], 3.2, 34, 0.02, 3.6);
     }
   }
@@ -4623,15 +4684,6 @@ function stepWalker() {
     }
   }
 
-  /* いたずら「ハチで逆走」: ハチに驚いて旗まで戻ったら成功 */
-  if (isPrank() && stage().goalType === "bee" && prankState.bee &&
-      wk.onGround && wk.x <= stage().goal.x) {
-    spawnParticles(wk.x, wk.y - 76, 20, ["#ffd968", "#f2a7c3", "#7fb069", "#fff3d6"], 3, 44, 0.06, 4.2);
-    doClear();
-    recordWalkTrail();
-    return;
-  }
-
   /* ゴール */
   var post = stage().post;
   if (Math.abs(wk.x - post.x) < 44 && wk.y > post.y - 92 && wk.y < post.y + 18) {
@@ -4645,7 +4697,10 @@ function stepWalker() {
     doFail("川に落ちちゃった…"); recordWalkTrail(); return;
   }
   if (wk.y > H - 8) { doFail("落ちちゃった…"); recordWalkTrail(); return; }
-  if (runSteps > 1900) { doFail("迷子になっちゃった…道具の置き方を変えてみよう"); recordWalkTrail(); return; }
+  if (runSteps > 1900) {
+    doFail("迷子になっちゃった…道具の置き方を変えてみよう");
+    recordWalkTrail(); return;
+  }
   recordWalkTrail();
 }
 function recordWalkTrail() {
@@ -4659,17 +4714,17 @@ function recordTrail() {
 var el = {};
 ["stageNo","stageName","tutorial","stagePills","startBtn","hintBtn","clearPlaceBtn","controls","selBar","selName",
  "trayItems","tray","toast","failBanner","failReason","clearOverlay","clearStars","clearNote","soundBtn","landBtn","fsBtn","panelBtn",
- "modeAcorn","modeWalk","modePrank","howto","menuBtn","menuOverlay","menuCloseBtn","menuPrevBtn","menuNextBtn",
- "menuCur","menuModeAcorn","menuModeWalk","menuModePrank","menuStages","menuHowto","menuTutorial","menuGuideBtn","menuCoverBtn",
- "failBig","stampMain","stampSub",
+ "modeAcorn","modeWalk","howto","menuBtn","menuOverlay","menuCloseBtn","menuPrevBtn","menuNextBtn",
+ "menuCur","menuModeAcorn","menuModeWalk","menuStages","menuHowto","menuTutorial","menuGuideBtn","menuCoverBtn",
+ "failBig","failPrank","stampMain","stampSub",
  "toolPop","toolPopImg","toolPopName","toolPopDesc","tutPop","tutPopText","guideOverlay","guideCloseBtn",
  "coverOverlay","coverBg","coverSquirrel","coverAcorn","coverPost","coverModeAcorn","coverModeWalk",
  "coverStartBtn","coverStartSub","coverHowtoBtn","coverFsBtn","coverRecord","coverBtn",
- "coverPrankBtn","coverPrankMain","coverPrankSub",
+ "coverPrankRecord",
  "coverNewBadge","coverNewMain","coverNewSub","coverNotebookBtn",
  "coverPostcardBtn","coverPostcardBadge",
  "clearDaily","clearDailyText","clearTomorrow","clearPostcard","clearPostcardText",
- "notebookOverlay","nbCloseBtn","nbPrevBtn","nbNextBtn","nbMonth","nbGrid","nbTotal",
+ "notebookOverlay","nbCloseBtn","nbPrevBtn","nbNextBtn","nbMonth","nbGrid","nbTotal","nbPrank",
  "postcardOverlay","pcCloseBtn","pcTotal","pcGrid","pcFoot",
  "coverTownBtn","coverTownIcon","coverTownBadge",
  "townOverlay","townCloseBtn","townTotal","townScene","townNext","townList"]
@@ -4783,7 +4838,7 @@ function loadStage(idx, keepPlaced) {
   placed = keepPlaced ? (placedCache[gameMode + ":" + idx] || []) : [];
   selectedId = null; prevTrail = []; particles = [];
   resetRun();
-  el.stageNo.textContent = isPrank() ? "いたずら" + (idx + 1) : (idx + 1) + "面";
+  el.stageNo.textContent = (idx + 1) + "面";
   el.stageName.textContent = stage().name;
   el.tutorial.textContent = stage().tutorial;
   showTutPop(); /* 横画面では文章ヒントを盤面の上端に数秒出す */
@@ -4791,29 +4846,21 @@ function loadStage(idx, keepPlaced) {
   el.clearOverlay.classList.remove("show");
   el.modeAcorn.classList.toggle("cur", gameMode === "acorn");
   el.modeWalk.classList.toggle("cur", gameMode === "walk");
-  el.modePrank.classList.toggle("cur", gameMode === "prank");
   el.modeAcorn.setAttribute("aria-selected", gameMode === "acorn" ? "true" : "false");
   el.modeWalk.setAttribute("aria-selected", gameMode === "walk" ? "true" : "false");
-  el.modePrank.setAttribute("aria-selected", gameMode === "prank" ? "true" : "false");
-  el.howto.innerHTML = (isPrank()
-    ? "いたずら配達は、わざと失敗させると成功になるおためしモードだよ。面の目標を読んで、道具を置いてね。置いた道具はドラッグで移動、タップで回転できるよ。"
-    : isWalk()
+  el.howto.innerHTML = (isWalk()
     ? "リス郵便局員は勝手に歩くよ。道具を置いて、ポストまで導いてね。壁に当たると向きを変えるよ。<br>木のシーソーは乗ると傾く橋になるよ。司書くまの看板の方向へリスが進むよ。クモの巣は受け止めて落とし、カメさんは往復して運び、枯れ枝の橋は渡ると折れちゃうよ。ふわふわひつじクッションは跳ね返さず勢いを止めて、傾きの方向へ歩き出せるよ。"
     : "置いた道具はドラッグで移動、タップで回転、ダブルタップ（右クリック）でトレイに戻せます。<br>木のシーソーは、端にどんぐりを勢いよく落とすと、反対側へポーンと大きく飛ぶよ。真ん中付近に落ちたり、転がって乗っただけでは飛ばないから、高いところから端を狙ってね。クモの巣は受け止めて落とし、カメさんは往復して運び、枯れ枝の橋は渡ると折れちゃうよ。ふわふわひつじクッションは跳ね返さず勢いを止めて、傾きの方向へゆっくり転がすよ。") +
-    (isPrank()
-      ? '<br><span class="log-note">本編の記録や星の切手には入らないよ</span>'
-      : '<br><span class="log-note">匿名で遊んだ記録を集計しています</span>');
+    '<br>通常の面にも、いたずらスタンプが隠れているかも…？' +
+    '<br><span class="log-note">匿名で遊んだ記録を集計しています</span>';
   updatePills(); updateTray(); updateControls(); updateSelBar();
   setPanelClosed(false);
   stageOpenedAt = Date.now();
   attemptsThisStage = 0;
   hintUsedThisStage = false;
   clearLogged = false;
-  saveProgress(); /* 続きの面として端末に残す（いたずらは別キー） */
-  if (isPrank()) {
-    pendingOpenLog = false; /* いたずら面の open は外部へ送らない */
-    if (coverOpen) updateCover();
-  } else if (coverOpen) {
+  saveProgress(); /* 続きの面として端末に残す */
+  if (coverOpen) {
     /* 表紙表示中の面の用意では open を送らず、ゲーム開始時に送る */
     pendingOpenLog = true;
     updateCover();
@@ -4822,10 +4869,9 @@ function loadStage(idx, keepPlaced) {
   }
 }
 function setGameMode(m) {
-  if (m === gameMode) return;
+  if (m === gameMode || (m !== "acorn" && m !== "walk")) return;
   cachePlaced();
   gameMode = m;
-  if (m === "acorn" || m === "walk") lastNormalMode = m;
   loadStage(Math.min(idxByMode[m], stageList().length - 1), true);
 }
 function updatePills() {
@@ -4833,13 +4879,14 @@ function updatePills() {
   stageList().forEach(function (s, i) {
     var b = document.createElement("button");
     b.className = "pill" + (i === stageIdx ? " cur" : "") +
-      (!isPrank() && i >= (gameMode === "walk" ? 4 : 6) ? " hard" : "");
+      (i >= (gameMode === "walk" ? 4 : 6) ? " hard" : "");
     var st = "";
-    if (isPrank()) st = bestArr()[i] > 0 ? "✓" : "";
-    else for (var k = 0; k < bestArr()[i]; k++) st += "★";
-    b.innerHTML = (i + 1) + (st ? ' <span class="stars">' + st + "</span>" : "");
-    b.setAttribute("aria-label", (isPrank() ? "いたずら" : "") + (i + 1) + "面 " + s.name +
-      (isPrank() && bestArr()[i] > 0 ? " いたずら成功済み" : ""));
+    for (var k = 0; k < bestArr()[i]; k++) st += "★";
+    var prankMark = hasPrankStamp(gameMode, i)
+      ? ' <span class="prank-mark" aria-hidden="true">✿</span>' : "";
+    b.innerHTML = (i + 1) + (st ? ' <span class="stars">' + st + "</span>" : "") + prankMark;
+    b.setAttribute("aria-label", (i + 1) + "面 " + s.name +
+      (hasPrankStamp(gameMode, i) ? " いたずらスタンプ済み" : ""));
     b.addEventListener("click", function () {
       ensureAudio();
       if (i === stageIdx) return;
@@ -4874,7 +4921,7 @@ function updateTray() {
 }
 function updateControls() {
   if (mode === "edit") {
-    el.startBtn.textContent = isPrank() ? "いたずらスタート！" : "はいたつスタート！";
+    el.startBtn.textContent = "はいたつスタート！";
     el.startBtn.classList.remove("retry");
     el.startBtn.disabled = false;
     el.clearPlaceBtn.disabled = placed.length === 0;
@@ -4939,44 +4986,48 @@ function backToEdit() {
   updateControls(); updateSelBar(); updateTray();
   setPanelClosed(false);
 }
-function doFail(reason) {
+function doFail(reason, prankKind, prankNear) {
   mode = "fail";
-  el.failBig.textContent = isPrank() ? "あれれ！" : "おしい！";
+  lastFailPrank = prankKind || null;
+  lastFailPrankNear = !!prankNear && !prankKind;
+  /* 隠し目標を達成していたら、失敗バナーの中でお祝いする。
+     配達自体は失敗のままで、星・クリア記録・外部送信には混ぜない */
+  var award = prankKind ? awardPrankStamp() : null;
+  el.failBig.textContent = award ? "いたずらスタンプ！" : "おしい！";
   el.failReason.textContent = reason;
+  if (award) {
+    el.failPrank.textContent = award.isNew
+      ? "✿ 隠し目標クリア！いたずらスタンプ " + award.count + " / 全" + award.total + "面"
+      : "✿ この面のいたずらスタンプは持ってるよ（" + award.count + " / 全" + award.total + "面）";
+    el.failPrank.classList.add("show");
+    el.failBanner.classList.add("prank");
+    var fx = prankKind === "fall" && walker ? { x: walker.x, y: walker.y - 76 }
+           : acorn ? { x: acorn.x, y: Math.min(acorn.y, H - 40) }
+           : { x: W / 2, y: H / 2 };
+    spawnParticles(fx.x, fx.y, 30, ["#8e6cc8", "#ffd968", "#f2a7c3", "#fff3d6"], 3.6, 56, 0.06, 4.4);
+  } else if (lastFailPrankNear) {
+    /* 隠し目標にあと少しのときだけ、条件は伏せたまま知らせる */
+    el.failPrank.textContent = "✿ あと少し…？何かが足りないみたい";
+    el.failPrank.classList.add("show");
+    el.failBanner.classList.remove("prank");
+  } else {
+    el.failPrank.classList.remove("show");
+    el.failBanner.classList.remove("prank");
+  }
   el.failBanner.classList.add("show");
   SND.fail();
+  if (award && award.isNew) setTimeout(function () { SND.star(); }, 220);
   updateControls();
+  if (award) {
+    updatePills();
+    if (menuOpen) updateMenu();
+    if (coverOpen) updateCover();
+  }
 }
-/* ポスト到達。本編ではクリア、いたずら配達では成功にしない */
-function reachPost() {
-  if (isPrank()) doFail(stage().postFailText || "届いちゃった！今日はいたずらしてみよう");
-  else doClear();
-}
+/* ポスト到達でクリア */
+function reachPost() { doClear(); }
 function doClear() {
   mode = "clear";
-  if (isPrank()) {
-    /* いたずら成功は別記録だけ。外部送信・手帳・絵はがき・町・星には混ぜない */
-    prankBest[stageIdx] = 1;
-    saveProgress();
-    el.stampMain.textContent = "いたずら成功！";
-    el.stampSub.textContent = "いたずら配達";
-    el.clearStars.style.display = "none";
-    el.clearNote.textContent = stage().successText || "いたずら成功！";
-    el.clearDaily.classList.remove("show");
-    el.clearPostcard.classList.remove("show");
-    el.clearTomorrow.classList.remove("show");
-    SND.post();
-    setTimeout(function () { SND.clear(); }, 160);
-    var fx = stage().goalType === "river" && acorn ? { x: acorn.x, y: stage().water.y }
-      : walker ? { x: walker.x, y: walker.y - 76 } : { x: W / 2, y: H / 2 };
-    spawnParticles(fx.x, fx.y, 42, ["#8e6cc8", "#ffd968", "#f2a7c3", "#7fb069", "#fff3d6"], 4.4, 76, 0.1, 5);
-    document.getElementById("nextBtn").textContent =
-      stageIdx === stageList().length - 1 ? "最初から遊ぶ" : "次のいたずらへ";
-    setTimeout(function () { el.clearOverlay.classList.add("show"); }, 420);
-    updatePills(); updateControls();
-    if (coverOpen) updateCover();
-    return;
-  }
   el.stampMain.textContent = "はいたつ完了！";
   el.stampSub.textContent = "どんぐり郵便";
   el.clearStars.style.display = "";
@@ -5270,7 +5321,6 @@ document.getElementById("nextBtn").addEventListener("click", function () {
 });
 el.modeAcorn.addEventListener("click", function () { ensureAudio(); setGameMode("acorn"); });
 el.modeWalk.addEventListener("click", function () { ensureAudio(); setGameMode("walk"); });
-el.modePrank.addEventListener("click", function () { ensureAudio(); setGameMode("prank"); });
 el.hintBtn.addEventListener("click", function () {
   ensureAudio();
   showHint = !showHint;
@@ -5471,30 +5521,29 @@ if (fullscreenCapable()) {
    盤面・トレイへのタップを全部受け止めるので貫通しない。 */
 var menuOpen = false;
 function updateMenu() {
-  el.menuCur.textContent = (isPrank() ? "いたずら" : "") + (stageIdx + 1) + "面 " + stage().name;
+  el.menuCur.textContent = (stageIdx + 1) + "面 " + stage().name;
   el.menuPrevBtn.disabled = stageIdx <= 0;
   el.menuNextBtn.disabled = stageIdx >= stageList().length - 1;
   el.menuModeAcorn.classList.toggle("cur", gameMode === "acorn");
   el.menuModeWalk.classList.toggle("cur", gameMode === "walk");
-  el.menuModePrank.classList.toggle("cur", gameMode === "prank");
   el.menuModeAcorn.setAttribute("aria-selected", gameMode === "acorn" ? "true" : "false");
   el.menuModeWalk.setAttribute("aria-selected", gameMode === "walk" ? "true" : "false");
-  el.menuModePrank.setAttribute("aria-selected", gameMode === "prank" ? "true" : "false");
   el.menuTutorial.textContent = stage().tutorial || "この面の文章ヒントはないよ。道具の置き方を自由に考えてみてね。";
   el.menuHowto.innerHTML = el.howto.innerHTML;
-  el.menuStages.className = "menu-stages" + (isPrank() ? " prank-stages" : "");
+  el.menuStages.className = "menu-stages";
   el.menuStages.innerHTML = "";
   stageList().forEach(function (s, i) {
     var b = document.createElement("button");
     b.className = "menu-stage" + (i === stageIdx ? " cur" : "") +
-      (!isPrank() && i >= (gameMode === "walk" ? 4 : 6) ? " hard" : "");
+      (i >= (gameMode === "walk" ? 4 : 6) ? " hard" : "");
     var st = "";
-    if (isPrank()) st = bestArr()[i] > 0 ? "✓ 成功" : "";
-    else for (var k = 0; k < bestArr()[i]; k++) st += "★";
+    for (var k = 0; k < bestArr()[i]; k++) st += "★";
+    if (hasPrankStamp(gameMode, i))
+      st += (st ? " " : "") + '<span class="prank-mark">✿</span>';
     b.innerHTML = (i + 1) + '<span class="stars">' + st + "</span>";
-    b.setAttribute("aria-label", (isPrank() ? "いたずら" : "") + (i + 1) + "面 " + s.name +
-      (isPrank() ? (bestArr()[i] > 0 ? " いたずら成功済み" : "") :
-       (st ? " 星" + bestArr()[i] + "個" : "")));
+    b.setAttribute("aria-label", (i + 1) + "面 " + s.name +
+      (bestArr()[i] > 0 ? " 星" + bestArr()[i] + "個" : "") +
+      (hasPrankStamp(gameMode, i) ? " いたずらスタンプ済み" : ""));
     if (i === stageIdx) b.setAttribute("aria-current", "true");
     b.addEventListener("click", function (ev) {
       ensureAudio();
@@ -5559,12 +5608,6 @@ el.menuModeWalk.addEventListener("click", function (ev) {
   closeMenu();
   setGameMode("walk");
 });
-el.menuModePrank.addEventListener("click", function (ev) {
-  ensureAudio();
-  ev.currentTarget.blur();
-  closeMenu();
-  setGameMode("prank");
-});
 /* パネルの外（暗い部分）をタップしたら閉じる。中のタップはここで止める */
 el.menuOverlay.addEventListener("pointerdown", function (ev) {
   ev.stopPropagation();
@@ -5576,16 +5619,12 @@ el.menuOverlay.addEventListener("pointerdown", function (ev) {
    表紙の「はいたつをはじめる」はこの続きの面から始まり、クリア数と
    星の切手の合計も表紙に出る。保存が使えない環境ではその場限りで遊べる */
 var PROGRESS_KEY = "yuubin_progress_v1";
-var PRANK_PROGRESS_KEY = "yuubin_prank_v1"; /* いたずら配達専用の別キー */
+/* いたずらスタンプ専用の別キー（本編の記録とは分けて端末にだけ保存。
+   旧いたずら配達のキー yuubin_prank_v1 は画面に出さず、そのまま残す） */
+var PRANK_STAMP_KEY = "yuubin_prank_stamps_v1";
 function saveProgress() {
   if (logSuppressed) return; /* 検証用フックの実行で記録を上書きしない */
   try {
-    if (isPrank()) {
-      localStorage.setItem(PRANK_PROGRESS_KEY, JSON.stringify({
-        idx: idxByMode.prank, best: prankBest
-      }));
-      return; /* 本編の続き・星・クリア記録は上書きしない */
-    }
     localStorage.setItem(PROGRESS_KEY, JSON.stringify({
       mode: gameMode,
       idx: { acorn: idxByMode.acorn, walk: idxByMode.walk },
@@ -5593,20 +5632,26 @@ function saveProgress() {
     }));
   } catch (e) { /* 保存できなくてもゲームは止めない */ }
 }
-function loadPrankProgress() {
+function savePrankStamps() {
+  if (logSuppressed) return; /* 検証用フックの実行で記録を上書きしない */
+  try {
+    localStorage.setItem(PRANK_STAMP_KEY, JSON.stringify(prankStamps));
+  } catch (e) { /* 保存できなくてもゲームは止めない */ }
+}
+function loadPrankStamps() {
   var raw;
-  try { raw = localStorage.getItem(PRANK_PROGRESS_KEY); } catch (e) { return; }
+  try { raw = localStorage.getItem(PRANK_STAMP_KEY); } catch (e) { return; }
   if (!raw) return;
   var data;
   try { data = JSON.parse(raw); } catch (e) { return; }
   if (!data || typeof data !== "object") return;
-  if (typeof data.idx === "number" && isFinite(data.idx))
-    idxByMode.prank = clamp(Math.floor(data.idx), 0, PRANK_STAGES.length - 1);
-  if (Array.isArray(data.best)) {
-    data.best.slice(0, PRANK_STAGES.length).forEach(function (v, i) {
-      prankBest[i] = v ? 1 : 0;
-    });
-  }
+  ["acorn", "walk"].forEach(function (mk) {
+    if (!Array.isArray(data[mk])) return;
+    /* 外部面の分は読み込み前で面数が分からないので、余分も保持しておき、
+       集計では今ある面の範囲だけを数える */
+    prankStamps[mk] = data[mk].slice(0, 200).map(function (v) { return !!v; });
+  });
+  syncPrankStampArrays();
 }
 function loadProgress() {
   var raw;
@@ -5616,7 +5661,6 @@ function loadProgress() {
   try { data = JSON.parse(raw); } catch (e) { return; }
   if (!data || typeof data !== "object") return;
   if (data.mode === "acorn" || data.mode === "walk") gameMode = data.mode;
-  lastNormalMode = gameMode;
   ["acorn", "walk"].forEach(function (mk) {
     var idx = data.idx && data.idx[mk];
     /* 外部面の読み込み前は面数が分からないので、ここでは大まかにだけ丸める。
@@ -5659,8 +5703,7 @@ function coverTotals() {
 }
 function updateCover() {
   if (!el.coverStartBtn) return;
-  /* 表紙の本編選択と続きは、いたずら中でも本編側を表示する */
-  var normalMode = gameMode === "prank" ? lastNormalMode : gameMode;
+  var normalMode = gameMode;
   var normalList = normalMode === "walk" ? WALK_STAGES : STAGES;
   el.coverModeAcorn.classList.toggle("cur", normalMode === "acorn");
   el.coverModeWalk.classList.toggle("cur", normalMode === "walk");
@@ -5670,12 +5713,15 @@ function updateCover() {
   var st = normalList[idx];
   el.coverStartSub.textContent =
     (normalMode === "walk" ? "おさんぽ配達 " : "どんぐり配達 ") + (idx + 1) + "面「" + st.name + "」から";
-  var prankClears = prankBest.filter(Boolean).length;
-  el.coverPrankMain.textContent = gameMode === "prank"
-    ? "いたずら配達の続き（おためし）" : "いたずら配達（おためし）";
-  el.coverPrankSub.textContent = prankClears > 0
-    ? "わざと失敗させると成功だよ・成功 " + prankClears + " / " + PRANK_STAGES.length + "面"
-    : "わざと失敗させると成功だよ・全3面";
+  /* いたずらスタンプは1つでも集めたら表紙に小さく出す（未発見の間は隠す） */
+  var prankCount = prankStampCount();
+  if (prankCount > 0) {
+    el.coverPrankRecord.textContent =
+      "✿ いたずらスタンプ " + prankCount + " / 全" + prankStampTotal() + "面";
+    el.coverPrankRecord.classList.add("show");
+  } else {
+    el.coverPrankRecord.classList.remove("show");
+  }
   updateDailyBadge(); /* 新しい面バッジ（未クリアの追加面があるときだけ） */
   var totals = coverTotals();
   if (totals.clears > 0) {
@@ -5732,7 +5778,6 @@ function showCover() {
   el.coverStartBtn.focus({ preventScroll: true });
 }
 function setCoverMode(m) {
-  lastNormalMode = m;
   if (m === gameMode) { updateCover(); return; }
   cachePlaced();
   gameMode = m;
@@ -5740,26 +5785,9 @@ function setCoverMode(m) {
   loadStage(Math.min(idxByMode[m], stageList().length - 1), true);
   updateCover();
 }
-function enterPrank() {
-  ensureAudio();
-  cachePlaced();
-  gameMode = "prank";
-  loadStage(Math.min(idxByMode.prank, PRANK_STAGES.length - 1), true);
-  enterGame();
-}
 el.coverStartBtn.addEventListener("click", function (ev) {
   ev.currentTarget.blur();
-  if (isPrank()) {
-    /* 表紙の大きな開始ボタンは、いたずら前の本編の続きへ戻る */
-    cachePlaced();
-    gameMode = lastNormalMode;
-    loadStage(Math.min(idxByMode[gameMode], stageList().length - 1), true);
-  }
   enterGame();
-});
-el.coverPrankBtn.addEventListener("click", function (ev) {
-  ev.currentTarget.blur();
-  enterPrank();
 });
 el.coverModeAcorn.addEventListener("click", function (ev) {
   ensureAudio();
@@ -6336,7 +6364,7 @@ function drawWalkerAt(x, feetY, dir, time, idle) {
   var panicking = !idle && mode === "play" && wk && wk.panic > 0;
   /* コマ選択: クリア=嬉しく跳ねる / ハチで逃げる=びっくり /
      歩行中=上段4コマの歩行アニメ / 空中・待機=足そろえ・歩き1 */
-  var dizzy = mode === "clear" && !idle && isPrank() && stage().goalType === "fall";
+  var dizzy = mode === "fail" && !idle && lastFailPrank === "fall";
   var frame = "squirrel";
   if (dizzy) frame = "squirrelSurprise";
   else if (mode === "clear" && !idle) frame = "squirrelJump";
@@ -6349,7 +6377,7 @@ function drawWalkerAt(x, feetY, dir, time, idle) {
            : airborne ? clamp(wk.vy * 0.012, -0.16, 0.2) : Math.sin(time * 0.003) * 0.02;
   if (mode === "clear" && !dizzy) bob = -Math.abs(Math.sin(time * 0.012)) * 12;
   if (dizzy) tilt = 0.16 + Math.sin(time * 0.008) * 0.04;
-  if (mode === "fail") tilt = 0.14;
+  if (mode === "fail" && !dizzy) tilt = 0.14;
   ctx.save();
   ellipse(x, feetY + 3, 26, 6, "rgba(91,70,54,0.22)");
   ctx.translate(x, feetY + bob);
@@ -6388,59 +6416,6 @@ function drawWalkerAt(x, feetY, dir, time, idle) {
     }
     ctx.restore();
   }
-}
-/* いたずら配達の目標表示。成功条件が盤面で分かるよう、
-   落とす輪・川のぽちゃんゾーン・戻る旗をやさしく描く */
-function drawPrankGoal(time) {
-  if (!isPrank()) return;
-  var g = stage().goal;
-  if (!g) return;
-  var pulse = Math.sin(time * 0.005) * 2;
-  ctx.save();
-  ctx.strokeStyle = "rgba(142,108,200,0.92)";
-  ctx.fillStyle = "rgba(243,232,255,0.34)";
-  ctx.lineWidth = 3.2;
-  ctx.setLineDash([9, 7]);
-  if (stage().goalType === "fall") {
-    var cx = (g.x1 + g.x2) / 2, rx = (g.x2 - g.x1) / 2;
-    ctx.beginPath(); ctx.ellipse(cx, g.y + 3, rx + pulse, 15, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = "rgba(255,253,244,0.94)"; ctx.strokeStyle = "#8e6cc8"; ctx.lineWidth = 2.6;
-    rr(cx - 82, g.y - 48, 164, 30, 15); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#654a94"; ctx.font = "900 15px 'Zen Maru Gothic', sans-serif";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(g.label, cx, g.y - 32);
-  } else if (stage().goalType === "river") {
-    ctx.beginPath(); ctx.ellipse(g.x, g.y + 12, 112 + pulse, 14, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = "rgba(255,253,244,0.94)"; ctx.strokeStyle = "#8e6cc8"; ctx.lineWidth = 2.6;
-    rr(g.x - 76, g.y - 78, 152, 30, 15); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#654a94"; ctx.font = "900 15px 'Zen Maru Gothic', sans-serif";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(g.label, g.x, g.y - 62);
-  } else if (stage().goalType === "bee") {
-    ctx.beginPath(); ctx.ellipse(100, g.y + 3, 70 + pulse, 14, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.setLineDash([]);
-    /* 旗 */
-    ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineCap = "round";
-    wob(82, g.y, 82, g.y - 104, 91);
-    var wave = Math.sin(time * 0.007) * 3;
-    ctx.fillStyle = "#8e6cc8"; ctx.strokeStyle = INK; ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.moveTo(82, g.y - 104);
-    ctx.quadraticCurveTo(112, g.y - 98 + wave, 132, g.y - 88 + wave);
-    ctx.quadraticCurveTo(110, g.y - 80, 82, g.y - 76);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "rgba(255,253,244,0.94)"; ctx.strokeStyle = "#8e6cc8"; ctx.lineWidth = 2.6;
-    rr(28, g.y - 148, 156, 30, 15); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#654a94"; ctx.font = "900 15px 'Zen Maru Gothic', sans-serif";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(g.label, 106, g.y - 132);
-  }
-  ctx.restore();
 }
 function drawPost(time) {
   var p = stage().post;
@@ -7446,7 +7421,6 @@ function draw(time) {
   /* 前回の軌跡 */
   if (mode === "edit" || mode === "fail") drawTrail(prevTrail, "#4a7fb5", 0.5, 3.4);
   if (mode === "play" || mode === "clear") drawTrail(trail, "#b08954", 0.4, 3);
-  drawPrankGoal(time);
   /* 星 */
   stage().stars.forEach(function (s, i) { drawStarStamp(s, starsGot[i], time, i); });
   drawPost(time);
@@ -7554,16 +7528,20 @@ window.__postGame = {
              acorn: acorn ? { x: Math.round(acorn.x), y: Math.round(acorn.y) } : null,
              walker: walker ? { x: Math.round(walker.x), y: Math.round(walker.y), dir: walker.dir, onGround: walker.onGround,
                                 bubble: !!walker.bubble, chase: !!walker.chase, web: !!walker.web } : null,
-             stars: starsGot.slice(), best: bestArr().slice(), prankBest: prankBest.slice(),
-             lastNormalMode: lastNormalMode, switchOn: switchOn, bridgeT: bridgeT,
+             stars: starsGot.slice(), best: bestArr().slice(),
+             prankStamps: { acorn: prankStamps.acorn.slice(), walk: prankStamps.walk.slice(),
+                            count: prankStampCount(), total: prankStampTotal(),
+                            current: hasPrankStamp(gameMode, stageIdx) },
+             lastFailPrank: lastFailPrank,
+             switchOn: switchOn, bridgeT: bridgeT,
              trail: trail.filter(function(_,i){return i%4===0}).map(function(p){return [Math.round(p.x),Math.round(p.y)]}) };
   },
   setGameMode: setGameMode,
-  data: function () { return { acorn: STAGES, walk: WALK_STAGES, prank: PRANK_STAGES, W: W, H: H }; },
+  data: function () { return { acorn: STAGES, walk: WALK_STAGES, W: W, H: H }; },
   runHint: function (idx, gm) {
     logSuppressed = true;
     phaseClock = 0;
-    if (gm && gm !== gameMode) { cachePlaced(); gameMode = gm; if (gm === "acorn" || gm === "walk") lastNormalMode = gm; }
+    if (gm && gm !== gameMode && (gm === "acorn" || gm === "walk")) { cachePlaced(); gameMode = gm; }
     loadStage(idx);
     var pairId = null;
     stage().hints.forEach(function (h) {
@@ -7581,11 +7559,23 @@ window.__postGame = {
     logSuppressed = false;
     return { gameMode: gameMode, stage: idx + 1, mode: mode, steps: guard,
              stars: starsGot.slice(),
+             prank: { lastFailPrank: lastFailPrank, near: lastFailPrankNear, current: hasPrankStamp(gameMode, stageIdx),
+                      count: prankStampCount(), total: prankStampTotal() },
              acorn: acorn ? { x: Math.round(acorn.x), y: Math.round(acorn.y) } : null,
              walker: walker ? { x: Math.round(walker.x), y: Math.round(walker.y) } : null,
              fail: el.failReason.textContent };
   },
   loadStage: loadStage,
+  prankInfo: function () {
+    return { acorn: prankStamps.acorn.slice(), walk: prankStamps.walk.slice(),
+             count: prankStampCount(), total: prankStampTotal(),
+             eligible: {
+               acorn: STAGES.map(function (_, i) { return prankStageEligible("acorn", i); }),
+               walk: WALK_STAGES.map(function (_, i) { return prankStageEligible("walk", i); })
+             },
+             current: hasPrankStamp(gameMode, stageIdx), lastFailPrank: lastFailPrank,
+             lastFailPrankNear: lastFailPrankNear };
+  },
   applyExtStages: function (list) {
     return applyExtStages(list, { refreshUI: true, force: true });
   },
@@ -7644,7 +7634,7 @@ window.__postGame = {
   runCustom: function (idx, items, gm) {
     logSuppressed = true;
     phaseClock = 0;
-    if (gm && gm !== gameMode) { cachePlaced(); gameMode = gm; if (gm === "acorn" || gm === "walk") lastNormalMode = gm; }
+    if (gm && gm !== gameMode && (gm === "acorn" || gm === "walk")) { cachePlaced(); gameMode = gm; }
     loadStage(idx);
     var pairId = null, valids = [];
     items.forEach(function (h) {
@@ -7659,6 +7649,8 @@ window.__postGame = {
     while (mode === "play" && guard < 3600) { stepPhysics(); guard++; }
     logSuppressed = false;
     return { mode: mode, steps: guard, stars: starsGot.slice(), valids: valids,
+             prank: { lastFailPrank: lastFailPrank, near: lastFailPrankNear, current: hasPrankStamp(gameMode, stageIdx),
+                      count: prankStampCount(), total: prankStampTotal() },
              acorn: acorn ? { x: Math.round(acorn.x), y: Math.round(acorn.y) } : null,
              walker: walker ? { x: Math.round(walker.x), y: Math.round(walker.y) } : null,
              fail: el.failReason.textContent };
@@ -7666,7 +7658,7 @@ window.__postGame = {
 };
 
 loadProgress(); /* 前回の続き（モード・面・クリア記録）を読み込む */
-loadPrankProgress(); /* いたずら配達の成功記録は別キーから読み込む */
+loadPrankStamps(); /* いたずらスタンプの記録は別キーから読み込む */
 loadCachedExtStages(); /* キャッシュの外部面を先に使ってすぐ遊べるようにする */
 logEvent("visit"); /* 表紙を開いた時点で visit。面の open はゲーム開始時に送る */
 loadStage(Math.min(idxByMode[gameMode], stageList().length - 1), true);
