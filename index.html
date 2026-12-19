@@ -957,31 +957,62 @@
   .town-scene .town-bg {
     position: absolute; inset: 0; width: 100%; height: 100%;
     object-fit: cover; object-position: 50% 50%; pointer-events: none;
+    /* 背景の描き込みを少し淡くして、増えたものが見分けやすく */
+    filter: saturate(.8) brightness(1.05); opacity: .9;
   }
   .town-scene .town-el {
     position: absolute; pointer-events: none;
-    filter: drop-shadow(2px 3px 0 rgba(107,79,54,.28));
+    filter: drop-shadow(1.5px 2px 0 rgba(107,79,54,.22));
+    transform-origin: 50% 100%;
+  }
+  /* 開いている間だけJSが transform を更新する。閉じるとクラスも外れ、
+     合成レイヤーの保持もやめる */
+  .town-scene.town-live .town-actor { will-change: transform, opacity; }
+  .town-scene .town-el > img {
+    display: block; width: 100%; height: auto; pointer-events: none;
+  }
+  .town-scene .town-el > img.town-frame {
+    position: absolute; inset: 0; height: 100%; object-fit: contain; opacity: 0;
+  }
+  .town-scene .town-el > img.town-frame.show { opacity: 1; }
+  .town-scene .town-el > img.town-base-frame.hide { opacity: 0; }
+  /* ハチの巣の明かりと、風に漂う小さな花びら・綿毛 */
+  .town-scene .town-glow {
+    position: absolute; z-index: 3; pointer-events: none; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,217,104,.72) 0,
+      rgba(255,217,104,.28) 38%, rgba(255,217,104,0) 72%);
+    opacity: .3; transform-origin: 50% 50%;
+  }
+  .town-scene .town-mote {
+    position: absolute; z-index: 9; pointer-events: none;
+    width: clamp(3px, .85%, 7px); aspect-ratio: 1;
+    border-radius: 70% 30% 65% 35%; opacity: 0;
+    box-shadow: 0 0 5px rgba(255,248,234,.85);
   }
   /* 次に増えるものは薄いシルエットで場所だけ見せる */
   .town-scene .town-el.next { filter: brightness(0) opacity(.15); }
+  @media (prefers-reduced-motion: reduce) {
+    .town-scene .town-mote { display: none; }
+    .town-scene.town-live .town-actor { will-change: auto; }
+  }
   .town-next {
     text-align: center; font-weight: 900; font-size: 14px; color: #6b4f36;
     background: rgba(255,253,244,.9); border: 2px dashed #b08954;
     border-radius: 999px; padding: 4px 14px; align-self: center;
   }
   .town-list {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 8px;
     margin: 0; padding: 0; list-style: none;
   }
   .town-list li {
-    display: flex; align-items: center; gap: 8px; min-width: 0;
+    display: flex; align-items: center; gap: 6px; min-width: 0;
     background: rgba(255,253,244,.75);
     border: 1.5px solid rgba(176,137,84,.45);
     border-radius: 12px 14px 11px 15px / 14px 11px 15px 12px;
-    padding: 4px 10px 4px 6px;
-    font-weight: 900; font-size: 13px; line-height: 1.3;
+    padding: 3px 8px 3px 5px;
+    font-weight: 900; font-size: 12px; line-height: 1.3;
   }
-  .town-list li img { width: 34px; height: 30px; object-fit: contain; flex: 0 0 auto; }
+  .town-list li img { width: 27px; height: 24px; object-fit: contain; flex: 0 0 auto; }
   .town-list li .need { display: block; font-size: 11px; font-weight: 700; color: #8a6d4f; }
   .town-list li.locked { opacity: .62; }
   .town-list li.locked img { filter: brightness(0) opacity(.25); }
@@ -990,14 +1021,24 @@
   .town-foot { text-align: center; font-weight: 700; font-size: 12px; color: #8a6d4f; }
   @media (max-width: 560px) {
     .town-panel { padding: 10px 11px 12px; }
+    .town-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .town-list li { font-size: 12px; padding: 3px 8px 3px 4px; }
-    .town-list li img { width: 28px; height: 25px; }
+    .town-list li img { width: 25px; height: 22px; }
     #coverTownBtn { font-size: 12px; min-height: 34px; padding: 3px 10px 3px 5px; }
     #coverTownBtn img { width: 24px; height: 24px; }
   }
   @media (orientation: landscape) and (max-height: 560px) {
     .town-panel { padding: 8px 14px 10px; gap: 6px; }
     .town-title { font-size: 18px; }
+    /* 横向きでも景色全体が見えるよう、画面の高さに合わせて少し小さく */
+    .town-scene {
+      width: min(100%, calc((var(--vvh) - 150px) * 1.5));
+      margin-inline: auto;
+    }
+  }
+  body.force-land .town-scene {
+    width: min(100%, calc((var(--vvw) - 150px) * 1.5));
+    margin-inline: auto;
   }
   @media (max-width: 340px) {
     /* 横にしたときの高さ（=縦持ちの幅）が小さい端末では右列をさらに細く */
@@ -3254,29 +3295,39 @@ function closePostcards() {
    毎日の新面でクリア数が増えても育ちきって終わりにはならない。
    絵は既存の水彩素材の組み合わせ。次に増えるものだけ名前と
    残り面数を知らせ、それより先はシルエットと「？？？」で伏せる。
-   未確認の新しい要素は表紙の入口チップに小さな印を付ける */
+   未確認の新しい要素は表紙の入口チップに小さな印を付ける。
+   配置はごちゃつかないよう、前列（地面）・中列・空の3段に分け、
+   互いに重ならない場所へ小さめに並べる。季節かざりは積み重ねず、
+   景色にはいちばん新しい1つだけを置き換えて出す（集めた数は
+   下の一覧にまとめて表示する）。開いている間だけ、解放済みの
+   住人や花・しゃぼん玉などが穏やかに動き、眺めるごほうびにする。
+   閉じる・画面が隠れる・動きを減らす設定ではアニメーションを止める */
 var TOWN_KEY = "yuubin_town_v1";
-/* els: [素材キー, 左%, 下%, 幅%] */
+/* els: [素材キー, 左%, 下%, 幅%]
+   前列: たんぽぽ・カメ・モグラ・カエル・くま・(リス)・(ポスト)
+   中列: もう1匹のリス・橋・どんぐり／空: キツツキ・ちょうちょ・
+   しゃぼん玉・枝・ハチの巣 */
 var TOWN_MILESTONES = [
-  { need: 1, name: "花が咲いた", els: [["dandelion", 7, 4, 17]] },
-  { need: 3, name: "小さな橋が付いた", els: [["bridge", 37, 2, 31]] },
-  { need: 5, name: "ジト目カエルが来た", els: [["frog", 57, 6, 15]] },
-  { need: 8, name: "木の枝のアーチ", els: [["branch", 28, 74, 44]] },
-  { need: 12, name: "司書くまの道しるべ", els: [["signpostWave", 67, 6, 17]] },
-  { need: 16, name: "カメさんの屋台", els: [["turtle", 13, 5, 25]] },
-  { need: 21, name: "ハチの巣の明かり", els: [["beenest", 77, 56, 15]] },
-  { need: 27, name: "しゃぼん玉の噴水", els: [["bubble", 47, 40, 19]] },
-  { need: 34, name: "キツツキが見に来た", els: [["woodpecker", 4, 36, 12]] },
-  { need: 42, name: "モグラの花壇", els: [["mole", 43, 3, 19]] },
-  { need: 51, name: "ちょうちょの庭", els: [["butterfly", 52, 63, 16], ["butterfly", 22, 57, 11]] },
-  { need: 61, name: "みんなの郵便屋さん", els: [["squirrelSurprise", 19, 7, 18], ["acorn", 59, 3, 13]] }
+  { need: 1, name: "花が咲いた", els: [["dandelion", 80.5, 3, 7]] },
+  { need: 3, name: "小さな橋が付いた", els: [["bridge", 37, 16, 25]] },
+  { need: 5, name: "ジト目カエルが来た", els: [["frog", 44, 4, 10]] },
+  { need: 8, name: "木の枝のアーチ", els: [["branch", 55, 62, 27]] },
+  { need: 12, name: "司書くまの道しるべ", els: [["signpostWave", 56, 4, 11]] },
+  { need: 16, name: "カメさんの屋台", els: [["turtle", 13, 4, 15]] },
+  { need: 21, name: "ハチの巣の明かり", els: [["beenest", 82, 54, 13]] },
+  { need: 27, name: "しゃぼん玉の噴水", els: [["bubble", 47, 50, 11]] },
+  { need: 34, name: "キツツキが見に来た", els: [["woodpecker", 12, 42, 7]] },
+  { need: 42, name: "モグラの花壇", els: [["mole", 30, 3, 12]] },
+  { need: 51, name: "ちょうちょの庭", els: [["butterfly", 33, 60, 8], ["butterfly", 66, 48, 7]] },
+  { need: 61, name: "みんなの郵便屋さん", els: [["squirrelSurprise", 23, 17, 10], ["acorn", 65, 17, 8]] }
 ];
 var TOWN_REPEAT_EVERY = 12; /* 最後のあとの季節かざりの間隔 */
+/* 季節かざりの置き場所は、他の要素と重ならない空き地に1つずつ */
 var TOWN_SEASON_ELS = [
-  [["dandelion", 86, 4, 14]],
-  [["butterfly", 36, 66, 13]],
-  [["bubble", 14, 48, 15]],
-  [["acorn", 74, 3, 11]]
+  [["dandelion", 4, 16, 7]],
+  [["butterfly", 46, 74, 7]],
+  [["bubble", 76, 34, 8.5]],
+  [["acorn", 82, 18, 6.5]]
 ];
 function clearTotal() {
   var clears = 0;
@@ -3293,13 +3344,12 @@ function townList(clears) {
   if (clears >= lastNeed) {
     var k = 1;
     while (true) {
-      var baseEls = TOWN_SEASON_ELS[(k - 1) % TOWN_SEASON_ELS.length];
-      var shift = Math.floor((k - 1) / TOWN_SEASON_ELS.length) * 4;
       items.push({
         need: lastNeed + TOWN_REPEAT_EVERY * k,
         name: "季節の花かざり その" + k,
-        els: baseEls.map(function (e) { return [e[0], Math.min(88, e[1] + shift), e[2], e[3]]; }),
-        hue: k * 36
+        els: TOWN_SEASON_ELS[(k - 1) % TOWN_SEASON_ELS.length],
+        hue: k * 36,
+        season: true
       });
       if (lastNeed + TOWN_REPEAT_EVERY * k > clears) break;
       k++;
@@ -3352,6 +3402,392 @@ function updateTownBadge() {
   el.coverTownBtn.setAttribute("aria-label",
     unseen > 0 ? "町のようす（町に新しいものが" + unseen + "つ増えたよ）" : "町のようす");
 }
+/* 町の住人の動き。解放済みの要素だけを actor として登録し、
+   次に増えるもののシルエットは静止したままにする。フレーム画像は
+   最初から重ねておき、表示切替だけにするので、単一HTML版でも
+   大きな data URI を何度も読み直さない */
+var townOpen = false;
+var TOWN_FRAMES = {
+  squirrel: ["squirrel", "squirrelWalk2", "squirrelWalk3", "squirrelWalk4",
+             "squirrelCatch", "squirrelJump"],
+  frog: ["frog", "frogCrouch", "frogJump", "frogLand"],
+  signpostWave: ["signpostWave", "signpost", "signpostTurn"],
+  squirrelSurprise: ["squirrelSurprise", "squirrelJump", "squirrelCatch"],
+  sheep: ["sheep", "sheepSleep", "sheepBounce"]
+};
+var townActors = [];
+var townMotes = [];
+var townGlow = null;
+var townAnim = { id: 0, start: 0, last: 0, elapsed: 0, running: false, updates: 0 };
+var townMotionMq = window.matchMedia
+  ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+function townReducedMotion() {
+  return !!(townMotionMq && townMotionMq.matches);
+}
+function townLayer(key, base) {
+  if (base && key === "squirrel") return 7;
+  if (base && key === "postbox") return 6;
+  if (key === "butterfly" || key === "bubble") return 8;
+  if (key === "frog" || key === "turtle" || key === "mole" ||
+      key === "woodpecker" || key === "signpostWave" ||
+      key === "squirrelSurprise" || key === "sheep") return 5;
+  if (key === "dandelion" || key === "acorn" || key === "beenest") return 4;
+  if (key === "bridge" || key === "branch") return 2;
+  return 3;
+}
+function townOrigin(key) {
+  if (key === "butterfly" || key === "bubble") return "50% 50%";
+  if (key === "beenest") return "50% 8%";
+  if (key === "branch") return "8% 55%";
+  if (key === "woodpecker") return "76% 62%";
+  return "50% 100%";
+}
+function makeTownElement(e, state, base, index, hue) {
+  var key = e[0];
+  if (state === "next") {
+    var silhouette = document.createElement("img");
+    silhouette.className = "town-el next";
+    silhouette.alt = "";
+    silhouette.draggable = false;
+    silhouette.src = IMG_SRC[key];
+    silhouette.style.left = e[1] + "%";
+    silhouette.style.bottom = e[2] + "%";
+    silhouette.style.width = e[3] + "%";
+    silhouette.style.zIndex = "1";
+    return silhouette;
+  }
+  var wrap = document.createElement("div");
+  wrap.className = "town-el town-actor";
+  wrap.setAttribute("aria-hidden", "true");
+  wrap.dataset.townKey = key;
+  wrap.style.left = e[1] + "%";
+  wrap.style.bottom = e[2] + "%";
+  wrap.style.width = e[3] + "%";
+  wrap.style.zIndex = String(townLayer(key, base));
+  wrap.style.transformOrigin = townOrigin(key);
+  if (hue) wrap.style.filter =
+    "hue-rotate(" + hue + "deg) drop-shadow(1.5px 2px 0 rgba(107,79,54,.22))";
+  var frameEls = {};
+  var frames = TOWN_FRAMES[key] || [key];
+  frames.forEach(function (frameKey, i) {
+    var im = document.createElement("img");
+    im.alt = "";
+    im.draggable = false;
+    im.src = IMG_SRC[frameKey];
+    if (i === 0) im.className = "town-base-frame";
+    else {
+      im.className = "town-frame";
+      frameEls[frameKey] = im;
+    }
+    wrap.appendChild(im);
+  });
+  townActors.push({
+    el: wrap, key: key, base: !!base, index: index || 0,
+    left: e[1], bottom: e[2], width: e[3],
+    frame: key, frameEls: frameEls, baseFrame: wrap.firstChild
+  });
+  return wrap;
+}
+function setTownFrame(actor, key) {
+  if (actor.frame === key) return;
+  actor.frame = key;
+  actor.baseFrame.classList.toggle("hide", key !== actor.key);
+  Object.keys(actor.frameEls).forEach(function (frameKey) {
+    actor.frameEls[frameKey].classList.toggle("show", frameKey === key);
+  });
+}
+function resetTownActors() {
+  townActors.forEach(function (actor) {
+    actor.el.style.transform = "";
+    actor.el.style.opacity = "";
+    setTownFrame(actor, actor.key);
+  });
+  townMotes.forEach(function (mote) {
+    mote.el.style.transform = "";
+    mote.el.style.opacity = "0";
+  });
+  if (townGlow) {
+    townGlow.style.transform = "";
+    townGlow.style.opacity = ".3";
+  }
+}
+function stopTownAnimation(reset) {
+  if (townAnim.running && townAnim.start)
+    townAnim.elapsed = Math.max(0, performance.now() - townAnim.start);
+  if (townAnim.id) cancelAnimationFrame(townAnim.id);
+  townAnim.id = 0;
+  townAnim.running = false;
+  townAnim.last = 0;
+  if (el.townScene) el.townScene.classList.remove("town-live");
+  if (reset) {
+    townAnim.elapsed = 0;
+    resetTownActors();
+  }
+}
+function startTownAnimation() {
+  stopTownAnimation(false);
+  if (!townOpen || townReducedMotion() || document.hidden) {
+    resetTownActors();
+    return;
+  }
+  el.townScene.classList.add("town-live");
+  townAnim.start = performance.now() - townAnim.elapsed;
+  townAnim.last = 0;
+  townAnim.running = true;
+  townAnim.id = requestAnimationFrame(townAnimationFrame);
+}
+function townCycle(t, dur, offset) {
+  var x = (t + (offset || 0)) % dur;
+  return x < 0 ? x + dur : x;
+}
+function townSmooth(x) {
+  x = clamp(x, 0, 1);
+  return x * x * (3 - 2 * x);
+}
+function updateTownActor(actor, t, sw, sh, intro) {
+  var dx = 0, dy = 0, rot = 0, sx = 1, sy = 1, opacity = "";
+  var p, q;
+  if (actor.base && actor.key === "squirrel") {
+    /* ポストの前から司書くまの方へ歩いて行き、戻ってくる郵便屋さん */
+    p = townCycle(t, 14, 0);
+    if (p < 1.2) {
+      setTownFrame(actor, "squirrelCatch");
+      dy = Math.sin(p / 1.2 * Math.PI) * .35;
+      rot = Math.sin(p / 1.2 * Math.PI) * -1;
+    } else if (p < 5.2) {
+      q = (p - 1.2) / 4;
+      dx = -8.5 * townSmooth(q);
+      sx = -1;
+      dy = Math.abs(Math.sin((p - 1.2) * Math.PI / .36)) * .28;
+      setTownFrame(actor, SQUIRREL_WALK[Math.floor((p - 1.2) / .18) % 4]);
+    } else if (p < 6.4) {
+      dx = -8.5;
+      sx = -1;
+      setTownFrame(actor, "squirrelCatch");
+      dy = Math.sin((p - 5.2) / 1.2 * Math.PI) * .3;
+      rot = Math.sin((p - 5.2) / 1.2 * Math.PI) * 1.2;
+    } else if (p < 10.4) {
+      q = (p - 6.4) / 4;
+      dx = -8.5 * (1 - townSmooth(q));
+      dy = Math.abs(Math.sin((p - 6.4) * Math.PI / .36)) * .28;
+      setTownFrame(actor, SQUIRREL_WALK[Math.floor((p - 6.4) / .18) % 4]);
+    } else if (p >= 11 && p < 11.75) {
+      q = (p - 11) / .75;
+      setTownFrame(actor, "squirrelJump");
+      dy = Math.sin(q * Math.PI) * .95;
+      rot = Math.sin(q * Math.PI) * -2;
+    } else {
+      setTownFrame(actor, "squirrelCatch");
+      dy = Math.max(0, Math.sin(t * 2.2)) * .12;
+    }
+  } else if (actor.base && actor.key === "postbox") {
+    p = townCycle(t, 14, 0);
+    q = p < 1.2 ? Math.sin(p / 1.2 * Math.PI)
+      : p > 10.4 ? Math.sin((p - 10.4) / 3.6 * Math.PI) : 0;
+    rot = Math.sin(t * 3) * .7 * q;
+    sy = 1 + Math.sin(t * 6) * .012 * q;
+  } else if (actor.key === "frog") {
+    p = townCycle(t, 6.5, 1.1);
+    if (p < 3.8) {
+      setTownFrame(actor, "frog");
+      sy = 1 + Math.sin(t * 2.4) * .018;
+      sx = 1 - Math.sin(t * 2.4) * .01;
+    } else if (p < 4.15) {
+      q = (p - 3.8) / .35;
+      setTownFrame(actor, "frogCrouch");
+      sy = 1 - .16 * q;
+      sx = 1 + .08 * q;
+    } else if (p < 4.9) {
+      q = (p - 4.15) / .75;
+      setTownFrame(actor, "frogJump");
+      dy = Math.sin(q * Math.PI) * 4.4;
+      dx = Math.sin(q * Math.PI) * 1.1;
+      rot = Math.sin(q * Math.PI) * -3;
+      sy = 1.04;
+    } else if (p < 5.3) {
+      q = townSmooth((p - 4.9) / .4);
+      setTownFrame(actor, "frogLand");
+      sy = .86 + .14 * q;
+      sx = 1.1 - .1 * q;
+    } else {
+      setTownFrame(actor, "frog");
+      sy = 1 + Math.sin(t * 2.4) * .018;
+      sx = 1 - Math.sin(t * 2.4) * .01;
+    }
+  } else if (actor.key === "signpostWave") {
+    p = townCycle(t, 8, 0);
+    rot = Math.sin(t * 1.7) * 1.1;
+    dy = Math.max(0, Math.sin(t * 3.4)) * .16;
+    if (p < 1.6 || (p >= 6.1 && p < 7.6)) {
+      setTownFrame(actor, "signpostWave");
+      rot += Math.sin(t * 7) * 1.4;
+      dy += Math.max(0, Math.sin(t * 7)) * .18;
+    } else if ((p >= 5.7 && p < 6.1) || p >= 7.6) {
+      setTownFrame(actor, "signpostTurn");
+    } else {
+      setTownFrame(actor, "signpost");
+    }
+  } else if (actor.key === "turtle") {
+    q = t * Math.PI * 2 / 14 - .143;
+    dx = .2 + 1.4 * Math.sin(q);
+    sx = clamp(Math.cos(q) * 3, -1, 1);
+    if (Math.abs(sx) < .18) sx = sx < 0 ? -.18 : .18;
+    dy = Math.abs(Math.sin(t * 2.2)) * .12;
+    rot = Math.sin(t * 2.2) * .7 * (sx < 0 ? -1 : 1);
+  } else if (actor.key === "mole") {
+    p = townCycle(t, 7, 0);
+    q = p < 1 ? townSmooth(p) : p < 3.6 ? 1
+      : p < 4.6 ? 1 - townSmooth(p - 3.6) : 0;
+    sy = 1 + .035 * q + Math.sin(t * 2.8) * .008 * q;
+    sx = 1 - .012 * q;
+    dy = .28 * q;
+    rot = Math.sin(t * 1.9) * 1.2 * q;
+  } else if (actor.key === "woodpecker") {
+    p = townCycle(t, 6, 0);
+    if (p >= 2 && p < 2.9) {
+      q = Math.max(0, Math.sin((p - 2) / .9 * Math.PI * 3));
+      rot = -4.5 * q;
+      dx = .35 * q;
+      dy = -.15 * q;
+    } else {
+      rot = Math.sin(t * 1.6) * 1.2;
+      dy = Math.sin(t * 2) * .15;
+    }
+  } else if (actor.key === "butterfly") {
+    q = actor.index ? 2.4 : .3;
+    dx = (Math.sin(t * .55 + q) - Math.sin(q)) * 2.1;
+    dy = (Math.sin(t * .83 + q * 1.7) - Math.sin(q * 1.7)) * 2.3;
+    rot = Math.sin(t * .7 + q) * 8;
+    sx = .9 + .1 * Math.abs(Math.sin(t * 5.2 + q));
+  } else if (actor.key === "bubble") {
+    p = townCycle(t, 8, 2) / 8;
+    dx = Math.sin(p * Math.PI * 2) * 1.05;
+    dy = p * 3.6;
+    rot = Math.sin(t * .8) * 2;
+    sx = sy = .96 + p * .08;
+    q = p < .12 ? p / .12 : p > .82 ? Math.max(0, (1 - p) / .18) : 1;
+    opacity = String(Math.round((1 + (q - 1) * intro) * 1000) / 1000);
+  } else if (actor.key === "squirrelSurprise") {
+    p = townCycle(t, 7, 0);
+    if (p >= 4.7 && p < 5.05) {
+      q = (p - 4.7) / .35;
+      setTownFrame(actor, "squirrelSurprise");
+      sy = 1 - .08 * q;
+      sx = 1 + .04 * q;
+    } else if (p >= 5.05 && p < 5.8) {
+      q = (p - 5.05) / .75;
+      setTownFrame(actor, "squirrelJump");
+      dy = Math.sin(q * Math.PI) * 2.3;
+      rot = Math.sin(q * Math.PI) * 3;
+    } else if (p >= 5.8 && p < 6.25) {
+      q = townSmooth((p - 5.8) / .45);
+      setTownFrame(actor, "squirrelCatch");
+      sy = .9 + .1 * q;
+      sx = 1.06 - .06 * q;
+    } else {
+      setTownFrame(actor, "squirrelSurprise");
+      sy = 1 + Math.sin(t * 2.6) * .015;
+      dy = Math.max(0, Math.sin(t * 2.6)) * .1;
+    }
+  } else if (actor.key === "sheep") {
+    /* 今の町にはひつじ要素はないが、将来増えたときも同じ仕組みで動く */
+    p = townCycle(t, 9, 0);
+    if (p >= 5.8 && p < 7.4) setTownFrame(actor, "sheepSleep");
+    else if (p >= 7.4 && p < 8.1) {
+      setTownFrame(actor, "sheepBounce");
+      dy = Math.sin((p - 7.4) / .7 * Math.PI) * .8;
+    } else setTownFrame(actor, "sheep");
+    sy = 1 + Math.sin(t * 1.9) * .022;
+    sx = 1 - Math.sin(t * 1.9) * .012;
+  } else if (actor.key === "dandelion") {
+    rot = Math.sin(t * 1.35 + actor.left * .04) * 2.2;
+  } else if (actor.key === "beenest") {
+    rot = Math.sin(t * 1.05) * 1.6;
+    dy = Math.sin(t * 1.05 + .5) * .18;
+  } else if (actor.key === "branch") {
+    rot = Math.sin(t * .75) * 1.05;
+    dy = Math.sin(t * .75 + .6) * .28;
+  } else if (actor.key === "bridge") {
+    rot = Math.sin(t * .62) * .45;
+    dy = Math.sin(t * .62 + .4) * .32;
+  } else if (actor.key === "acorn") {
+    rot = Math.sin(t * 1.8 + actor.left * .05) * 5;
+    dy = Math.max(0, Math.sin(t * 1.8 + actor.left * .05)) * .35;
+  } else {
+    dy = Math.sin(t * 1.4 + actor.left * .05) * .25;
+    rot = Math.sin(t * 1.1 + actor.bottom * .04) * 1;
+  }
+  actor.el.style.opacity = opacity;
+  actor.el.style.transform =
+    "translate3d(" + (dx * intro * sw / 100).toFixed(1) + "px," +
+    (-dy * intro * sh / 100).toFixed(1) + "px,0) rotate(" +
+    (rot * intro).toFixed(2) + "deg) scale(" +
+    sx.toFixed(3) + "," + sy.toFixed(3) + ")";
+}
+function townAnimationFrame(now) {
+  if (!townOpen || townReducedMotion() || document.hidden) {
+    stopTownAnimation(true);
+    return;
+  }
+  townAnim.id = requestAnimationFrame(townAnimationFrame);
+  if (townAnim.last && now - townAnim.last < 32) return; /* 約30fpsで十分 */
+  townAnim.last = now;
+  townAnim.updates++;
+  var t = Math.max(0, (now - townAnim.start) / 1000);
+  var sw = el.townScene.clientWidth || 640;
+  var sh = el.townScene.clientHeight || sw * 2 / 3;
+  var intro = townSmooth(Math.min(1, t / .9));
+  townActors.forEach(function (actor) {
+    updateTownActor(actor, t, sw, sh, intro);
+  });
+  townMotes.forEach(function (mote) {
+    var p = townCycle(t, mote.dur, mote.phase) / mote.dur;
+    var fade = p < .18 ? p / .18 : p > .78 ? (1 - p) / .22 : 1;
+    mote.el.style.opacity = String(Math.round(fade * .62 * intro * 1000) / 1000);
+    mote.el.style.transform =
+      "translate3d(" + (Math.sin(p * Math.PI * 2 + mote.phase) * mote.drift * sw / 100).toFixed(1) +
+      "px," + (-p * 13 * sh / 100).toFixed(1) + "px,0) rotate(" +
+      Math.round(p * 260 + mote.phase * 40) + "deg)";
+  });
+  if (townGlow) {
+    var glowPulse = .5 + .5 * Math.sin(t * 1.8);
+    townGlow.style.opacity = String(Math.round((.3 + glowPulse * .18) * 1000) / 1000);
+    var glowScale = .95 + glowPulse * .1;
+    townGlow.style.transform = "scale(" + glowScale.toFixed(3) + ")";
+  }
+}
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) stopTownAnimation(false);
+  else if (townOpen) startTownAnimation();
+});
+if (townMotionMq) {
+  var onTownMotionChange = function (ev) {
+    if (ev.matches) stopTownAnimation(true);
+    else if (townOpen) startTownAnimation();
+  };
+  if (townMotionMq.addEventListener)
+    townMotionMq.addEventListener("change", onTownMotionChange);
+  else if (townMotionMq.addListener)
+    townMotionMq.addListener(onTownMotionChange);
+}
+function addTownMotes() {
+  var spots = [
+    [7, 24, "#fff8ea", 0, 11, 1.2], [18, 58, "#f6c6d8", 3.1, 13, -1.4],
+    [29, 34, "#ffe9a8", 6.2, 10, 1], [43, 72, "#fff8ea", 1.7, 12, -1.1],
+    [58, 28, "#f6c6d8", 4.6, 11.5, 1.3], [72, 66, "#ffe9a8", 8, 13.5, -1.2],
+    [88, 38, "#fff8ea", 2.4, 10.5, .9]
+  ];
+  spots.forEach(function (s) {
+    var mote = document.createElement("span");
+    mote.className = "town-mote";
+    mote.setAttribute("aria-hidden", "true");
+    mote.style.left = s[0] + "%";
+    mote.style.bottom = s[1] + "%";
+    mote.style.background = s[2];
+    el.townScene.appendChild(mote);
+    townMotes.push({ el: mote, phase: s[3], dur: s[4], drift: s[5] });
+  });
+}
 function renderTown() {
   var clears = clearTotal();
   var items = townList(clears);
@@ -3364,40 +3800,63 @@ function renderTown() {
     : "";
   el.townNext.style.display = next ? "" : "none";
   /* 景色: 背景＋いつものリスとポスト＋増えたもの。次に増えるものは
-     薄いシルエットで場所だけ見せる */
+     薄いシルエットで場所だけ見せる。描き直す前に前の動きを止める */
+  stopTownAnimation(true);
+  townActors = [];
+  townMotes = [];
+  townGlow = null;
   el.townScene.innerHTML = "";
   var bg = document.createElement("img");
   bg.className = "town-bg";
   bg.alt = "";
+  bg.draggable = false;
   bg.src = IMG_SRC.background;
+  bg.style.zIndex = "0";
   el.townScene.appendChild(bg);
-  [["squirrel", 23, 7, 18], ["postbox", 84, 6, 13]].forEach(function (e) {
-    var im = document.createElement("img");
-    im.className = "town-el";
-    im.alt = "";
-    im.src = IMG_SRC[e[0]];
-    im.style.left = e[1] + "%";
-    im.style.bottom = e[2] + "%";
-    im.style.width = e[3] + "%";
-    el.townScene.appendChild(im);
+  [["squirrel", 69, 4, 11], ["postbox", 88, 4, 9]].forEach(function (e, i) {
+    el.townScene.appendChild(makeTownElement(e, "done", true, i, 0));
+  });
+  /* 季節かざりは積み重ねず、いちばん新しい1つだけを出す */
+  var latestSeason = null;
+  items.forEach(function (it) {
+    if (it.season && it.state === "done") latestSeason = it;
   });
   items.forEach(function (it) {
     if (it.state === "locked") return;
-    it.els.forEach(function (e) {
-      var im = document.createElement("img");
-      im.className = "town-el" + (it.state === "next" ? " next" : "");
-      im.alt = "";
-      im.src = IMG_SRC[e[0]];
-      im.style.left = e[1] + "%";
-      im.style.bottom = e[2] + "%";
-      im.style.width = e[3] + "%";
-      if (it.state === "done" && it.hue) im.style.filter =
-        "hue-rotate(" + it.hue + "deg) drop-shadow(2px 3px 0 rgba(107,79,54,.28))";
-      el.townScene.appendChild(im);
+    if (it.season && it.state === "done" && it !== latestSeason) return;
+    it.els.forEach(function (e, i) {
+      if (it.state === "done" && e[0] === "beenest") {
+        townGlow = document.createElement("span");
+        townGlow.className = "town-glow";
+        townGlow.setAttribute("aria-hidden", "true");
+        townGlow.style.left = (e[1] - 3) + "%";
+        townGlow.style.bottom = (e[2] - 3) + "%";
+        townGlow.style.width = (e[3] + 6) + "%";
+        townGlow.style.aspectRatio = "1";
+        el.townScene.appendChild(townGlow);
+      }
+      el.townScene.appendChild(makeTownElement(
+        e, it.state, false, i, it.state === "done" ? it.hue : 0));
     });
   });
+  addTownMotes();
   el.townList.innerHTML = "";
-  items.forEach(function (it) {
+  /* 季節かざりは1行にまとめる（集めた数と、次までの残り面数） */
+  var seasonDone = items.filter(function (i) { return i.season && i.state === "done"; });
+  var seasonNext = null;
+  items.forEach(function (i) { if (i.season && i.state === "next") seasonNext = i; });
+  var listItems = items.filter(function (i) { return !i.season; });
+  if (seasonDone.length > 0 || seasonNext) {
+    var latest = seasonDone.length > 0 ? seasonDone[seasonDone.length - 1] : seasonNext;
+    listItems.push({
+      state: seasonDone.length > 0 ? "done" : "next",
+      name: "季節の花かざり" + (seasonDone.length > 0 ? " ×" + seasonDone.length : ""),
+      els: latest.els,
+      hue: latest.hue,
+      needText: seasonNext ? "あと" + seasonNext.remain + "面で次の季節かざり" : ""
+    });
+  }
+  listItems.forEach(function (it) {
     var li = document.createElement("li");
     li.className = it.state;
     var im = document.createElement("img");
@@ -3409,7 +3868,8 @@ function renderTown() {
     label.textContent = it.state === "locked" ? "？？？" : it.name;
     var need = document.createElement("span");
     need.className = "need";
-    need.textContent = it.state === "done" ? it.need + "面で増えたよ"
+    need.textContent = it.needText != null ? it.needText
+      : it.state === "done" ? it.need + "面で増えたよ"
       : it.state === "next" ? "あと" + it.remain + "面クリア"
       : it.need + "面で増えるよ";
     label.appendChild(need);
@@ -3424,13 +3884,13 @@ function renderTown() {
     el.townList.appendChild(li);
   });
 }
-var townOpen = false;
 function showTown() {
   ensureAudio();
   syncViewportVars();
   renderTown();
   townOpen = true;
   el.townOverlay.classList.add("show");
+  startTownAnimation();
   /* 開いたら未確認の新しい要素は確認済みにして、入口の印を消す */
   saveTownSeen(townDoneCount(clearTotal()));
   updateTownBadge();
@@ -3439,6 +3899,7 @@ function showTown() {
 function closeTown() {
   if (!townOpen) return;
   townOpen = false;
+  stopTownAnimation(true);
   el.townOverlay.classList.remove("show");
   if (coverOpen && el.coverTownBtn) el.coverTownBtn.focus({ preventScroll: true });
 }
@@ -7695,7 +8156,18 @@ window.__postGame = {
                         .map(function (i) { return i.name; }),
              next: next ? { name: next.name, need: next.need, remain: next.remain } : null,
              locked: items.filter(function (i) { return i.state === "locked"; }).length,
-             unseen: townUnseenCount() };
+             unseen: townUnseenCount(),
+             animation: {
+               open: townOpen,
+               running: townAnim.running,
+               reducedMotion: townReducedMotion(),
+               actors: townActors.map(function (a) { return a.key; }),
+               frames: townActors.map(function (a) { return a.frame; }),
+               transforms: townActors.map(function (a) { return a.el.style.transform; }),
+               updates: townAnim.updates,
+               elapsed: Math.round(townAnim.running
+                 ? performance.now() - townAnim.start : townAnim.elapsed)
+             } };
   },
   runCustom: function (idx, items, gm) {
     logSuppressed = true;
