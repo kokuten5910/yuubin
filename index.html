@@ -195,6 +195,7 @@
     background: #fffdf4; border: 3px solid #6b4f36; border-radius: 18px 22px 17px 24px / 22px 17px 24px 18px;
     box-shadow: 4px 4px 0 rgba(91,70,54,.55); padding: 10px 18px; text-align: center;
     display: none; z-index: 5; line-height: 1.35; min-width: 220px;
+    max-width: calc(100% - 16px);
   }
   .fail-banner.show { display: block; }
   .fail-banner .big { font-size: 24px; font-weight: 900; color: #d94f3d; }
@@ -2357,13 +2358,15 @@ var bestByMode = {
    できなかった既存の外部面は、面の形そのもののキーで除外する。
    対象外の面でも、もし達成できたらスタンプは付き、その面も分母に
    入る（既に持っているスタンプが数から消えることはない）。
-   記録は本編の星・クリア数とは別キーで端末にだけ保存し、外部へは送らない */
+   スタンプ自体は本編の星・クリア数とは別キーで端末に保存し、達成した
+   出来事は通常のプレイ記録と同じ受け口へ event:"prank" で1件送る。
+   送信に失敗しても端末内のスタンプ付与には影響しない */
 var prankStamps = {
   acorn: STAGES.map(function () { return false; }),
   walk: WALK_STAGES.map(function () { return false; })
 };
 var lastFailPrank = null; /* 直近の失敗がいたずら判定だったか（"fall"/"water"） */
-var lastFailPrankNear = false; /* 切手1つで水に落とした「あと少し」表示だったか */
+var lastFailPrankNear = false; /* 切手が足りずに水に落として、切手のヒントを出したか */
 /* 内蔵面のうち、いたずらスタンプを達成できる面（探索で確認済み） */
 var PRANK_BUILTIN_TARGETS = {
   /* どんぐり内蔵18面: 切手2つ＋水落ちができた面だけ true */
@@ -2463,6 +2466,15 @@ function awardPrankStamp() {
   if (isNew) savePrankStamps();
   return { isNew: isNew, count: prankStampCount(), total: prankStampTotal() };
 }
+/* どんぐり配達で星の切手が2つそろった瞬間だけ、いたずらスタンプの
+   紫のきらめきを小さく出す。条件そのものは言わず、水面のきらめきと
+   合わせて「切手がそろった今、何かあるかも」と気づける合図にする */
+function prankStarSparkle(x, y) {
+  if (gameMode !== "acorn" || !stage().water) return;
+  if (starsGot.filter(Boolean).length !== 2) return;
+  spawnParticles(x, y, 16, ["#8e6cc8", "#c9b3ec", "#ffd968", "#fff3d6"],
+                 3.2, 46, 0.05, 4.2);
+}
 var walker = null;
 var gearRot = 0, beltOff = 0;
 var acorn = null;
@@ -2515,8 +2527,15 @@ function getAnonId() {
   }
   return logAnonId;
 }
+/* クリア／いたずら達成時の道具配置を、記録シートで読める同じ形にする */
+function placedToolsLog() {
+  try {
+    return JSON.stringify(placed.map(function (it) {
+      return { t: it.type, x: Math.round(it.x), y: Math.round(it.y), a: Math.round(it.angle) };
+    }));
+  } catch (e) { return "[]"; }
+}
 function logEvent(event, extra) {
-  /* いたずらスタンプの達成はここでは送らない（端末内だけの記録） */
   if (logDisabled || logSuppressed || typeof fetch !== "function") return;
   try {
     var payload = {
@@ -3919,6 +3938,7 @@ function stepPhysics() {
       if (!starsGot[i] && dist(acorn.x, acorn.y, starsB[i].x, starsB[i].y) < 42) {
         starsGot[i] = true; SND.star();
         spawnParticles(starsB[i].x, starsB[i].y, 14, ["#ffd968", "#f2b01e", "#fff3d6"], 3, 34, 0.08, 4);
+        prankStarSparkle(starsB[i].x, starsB[i].y);
       }
     }
     var postB = stage().post;
@@ -3986,6 +4006,7 @@ function stepPhysics() {
     if (!starsGot[i] && dist(acorn.x, acorn.y, stars[i].x, stars[i].y) < 38) {
       starsGot[i] = true; SND.star();
       spawnParticles(stars[i].x, stars[i].y, 14, ["#ffd968", "#f2b01e", "#fff3d6"], 3, 34, 0.08, 4);
+      prankStarSparkle(stars[i].x, stars[i].y);
     }
   }
 
@@ -4214,8 +4235,9 @@ function stepPhysics() {
   }
   /* 失敗判定。星の切手を2つ集めてから水（川）に落ちたら、隠し目標の
      いたずらスタンプ。切手が足りない水落ち・水の外への落下では付かない
-     （配達としてはどちらも失敗のまま）。切手1つのときは「あと少し」だけ
-     知らせる */
+     （配達としてはどちらも失敗のまま）。切手が足りない水落ちでは、
+     条件を全部は言わず、星の切手が関係していることだけそれとなく
+     知らせる（初めての人が気づけるように。1つのときは残りも伝える） */
   var wtrA = stage().water;
   var inWater = !!(wtrA && acorn.x > wtrA.x && acorn.x < wtrA.x + wtrA.w &&
                    acorn.y > wtrA.y + 8);
@@ -4227,7 +4249,10 @@ function stepPhysics() {
       if (prankStars >= 2) {
         doFail("ぽちゃん！どんぐりの手紙が水に落ちちゃった…", "water");
       } else {
-        doFail("ぽちゃん！どんぐりの手紙が水に落ちちゃった…", null, prankStars === 1);
+        doFail("ぽちゃん！どんぐりの手紙が水に落ちちゃった…", null,
+               prankStars === 1
+                 ? "✿ 星の切手があと1つあったら、何か起きたかも…？"
+                 : "✿ 星の切手も集めてたら、何か起きたかも…？");
       }
     } else {
       doFail("落ちちゃった…");
@@ -4851,7 +4876,9 @@ function loadStage(idx, keepPlaced) {
   el.howto.innerHTML = (isWalk()
     ? "リス郵便局員は勝手に歩くよ。道具を置いて、ポストまで導いてね。壁に当たると向きを変えるよ。<br>木のシーソーは乗ると傾く橋になるよ。司書くまの看板の方向へリスが進むよ。クモの巣は受け止めて落とし、カメさんは往復して運び、枯れ枝の橋は渡ると折れちゃうよ。ふわふわひつじクッションは跳ね返さず勢いを止めて、傾きの方向へ歩き出せるよ。"
     : "置いた道具はドラッグで移動、タップで回転、ダブルタップ（右クリック）でトレイに戻せます。<br>木のシーソーは、端にどんぐりを勢いよく落とすと、反対側へポーンと大きく飛ぶよ。真ん中付近に落ちたり、転がって乗っただけでは飛ばないから、高いところから端を狙ってね。クモの巣は受け止めて落とし、カメさんは往復して運び、枯れ枝の橋は渡ると折れちゃうよ。ふわふわひつじクッションは跳ね返さず勢いを止めて、傾きの方向へゆっくり転がすよ。") +
-    '<br>通常の面にも、いたずらスタンプが隠れているかも…？' +
+    '<br>' + (isWalk()
+      ? '通常の面にも、いたずらスタンプが隠れているかも…？'
+      : '通常の面にも、いたずらスタンプが隠れているかも…？星の切手を集めたあとのいたずらには、何かあるかも…？') +
     '<br><span class="log-note">匿名で遊んだ記録を集計しています</span>';
   updatePills(); updateTray(); updateControls(); updateSelBar();
   setPanelClosed(false);
@@ -4986,13 +5013,25 @@ function backToEdit() {
   updateControls(); updateSelBar(); updateTray();
   setPanelClosed(false);
 }
-function doFail(reason, prankKind, prankNear) {
+function doFail(reason, prankKind, prankHint) {
   mode = "fail";
   lastFailPrank = prankKind || null;
-  lastFailPrankNear = !!prankNear && !prankKind;
+  lastFailPrankNear = !!prankHint && !prankKind;
   /* 隠し目標を達成していたら、失敗バナーの中でお祝いする。
-     配達自体は失敗のままで、星・クリア記録・外部送信には混ぜない */
+     配達自体は失敗のままで、星・クリア記録には混ぜない。端末へ
+     スタンプを付けたあと、通常のプレイ記録と同じ受け口へ prank を
+     1件送る（既に持っている面で再度達成した場合も送る。集計側で
+     人×面の重複を除く）。?nolog=1・検証用フック中は logEvent が止める */
   var award = prankKind ? awardPrankStamp() : null;
+  if (award) {
+    logEvent("prank", {
+      stars: starsGot.filter(Boolean).length,
+      attempts: attemptsThisStage,
+      hint: hintUsedThisStage ? 1 : 0,
+      seconds: Math.round((Date.now() - stageOpenedAt) / 1000),
+      tools: placedToolsLog()
+    });
+  }
   el.failBig.textContent = award ? "いたずらスタンプ！" : "おしい！";
   el.failReason.textContent = reason;
   if (award) {
@@ -5006,8 +5045,9 @@ function doFail(reason, prankKind, prankNear) {
            : { x: W / 2, y: H / 2 };
     spawnParticles(fx.x, fx.y, 30, ["#8e6cc8", "#ffd968", "#f2a7c3", "#fff3d6"], 3.6, 56, 0.06, 4.4);
   } else if (lastFailPrankNear) {
-    /* 隠し目標にあと少しのときだけ、条件は伏せたまま知らせる */
-    el.failPrank.textContent = "✿ あと少し…？何かが足りないみたい";
+    /* 隠し目標に届かなかった水落ち。星の切手が関係していることだけ
+       それとなく知らせる（条件の全部は言わない） */
+    el.failPrank.textContent = prankHint;
     el.failPrank.classList.add("show");
     el.failBanner.classList.remove("prank");
   } else {
@@ -5039,9 +5079,7 @@ function doClear() {
       attempts: attemptsThisStage,
       hint: hintUsedThisStage ? 1 : 0,
       seconds: Math.round((Date.now() - stageOpenedAt) / 1000),
-      tools: JSON.stringify(placed.map(function (it) {
-        return { t: it.type, x: Math.round(it.x), y: Math.round(it.y), a: Math.round(it.angle) };
-      }))
+      tools: placedToolsLog()
     });
   }
   var rating = Math.min(3, 1 + got);
@@ -6263,6 +6301,32 @@ function drawTerrain(time) {
       ctx.quadraticCurveTo(fx + 13, fy - 4.5, fx + 24, fy);
     }
     ctx.stroke();
+    /* どんぐり配達で星の切手が2つそろっている間だけ、水面に
+       いたずらスタンプの紫のきらめきを小さく出す。条件は言わず、
+       「切手がそろった今、水に何かあるかも」と気づける控えめな合図 */
+    if (!isWalk() && mode === "play" &&
+        starsGot.filter(Boolean).length >= 2) {
+      ctx.save();
+      ctx.fillStyle = "#8e6cc8";
+      var sparkN = Math.max(2, Math.min(5, Math.floor(wtr.w / 90)));
+      for (var si = 0; si < sparkN; si++) {
+        var sx = wtr.x + (si + 0.5) * (wtr.w / sparkN) +
+                 Math.sin(time * 0.0016 + si * 2.4) * 10;
+        var sy = wtr.y + 10 + (si % 2) * 9 +
+                 Math.sin(time * 0.003 + si * 1.7) * 2.5;
+        var tw = 0.5 + 0.5 * Math.sin(time * 0.005 + si * 2.1);
+        var sr = 4.5 + tw * 4;
+        ctx.globalAlpha = 0.30 + tw * 0.45;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - sr);
+        ctx.quadraticCurveTo(sx, sy, sx + sr, sy);
+        ctx.quadraticCurveTo(sx, sy, sx, sy + sr);
+        ctx.quadraticCurveTo(sx, sy, sx - sr, sy);
+        ctx.quadraticCurveTo(sx, sy, sx, sy - sr);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
   }
 }
 function drawHouseTerrain(r, seed) {
@@ -7563,7 +7627,9 @@ window.__postGame = {
                       count: prankStampCount(), total: prankStampTotal() },
              acorn: acorn ? { x: Math.round(acorn.x), y: Math.round(acorn.y) } : null,
              walker: walker ? { x: Math.round(walker.x), y: Math.round(walker.y) } : null,
-             fail: el.failReason.textContent };
+             fail: el.failReason.textContent,
+             failPrank: el.failPrank.textContent,
+             failPrankShown: el.failPrank.classList.contains("show") };
   },
   loadStage: loadStage,
   prankInfo: function () {
@@ -7653,7 +7719,9 @@ window.__postGame = {
                       count: prankStampCount(), total: prankStampTotal() },
              acorn: acorn ? { x: Math.round(acorn.x), y: Math.round(acorn.y) } : null,
              walker: walker ? { x: Math.round(walker.x), y: Math.round(walker.y) } : null,
-             fail: el.failReason.textContent };
+             fail: el.failReason.textContent,
+             failPrank: el.failPrank.textContent,
+             failPrankShown: el.failPrank.classList.contains("show") };
   }
 };
 
