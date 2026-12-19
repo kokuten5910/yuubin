@@ -27,6 +27,9 @@
      visualViewport の実寸で上書きする。未対応環境では dvw/dvh で代用 */
   :root { --vvw: 100dvw; --vvh: 100dvh; --vv-left: 0px; --vv-top: 0px; }
   html, body { margin: 0; padding: 0; }
+  /* 面切替や外部面の到着でページが伸びてスクロールバーが出ても、
+     盤面の位置が横にずれないようバーの場所を最初から確保する */
+  html { scrollbar-gutter: stable; }
   body {
     font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
     background-color: #f7ead0;
@@ -109,7 +112,11 @@
   }
   .stage-box {
     position: relative; line-height: 0;
-    width: min(96vw, 900px, calc((100dvh - var(--bottom-padding, 0px) - 430px) * 1.5));
+    /* 高さの上限は緩く取る。以前は上下のUI全部を1画面に収めようとして
+       430px引いていたため、パソコンの細いウィンドウ（幅920px未満・
+       高さ640px前後）では盤面が300px台まで縮んでいた。盤面は幅いっぱい
+       を優先し、入りきらない分はページスクロールで見る */
+    width: min(96vw, 900px, calc((100dvh - var(--bottom-padding, 0px) - 140px) * 1.5));
     min-width: 280px;
   }
   .rotate-note {
@@ -344,23 +351,38 @@
   }
   .howto { font-size: 12.5px; font-weight: 700; color: #8a6d4f; text-align: center; line-height: 1.6; max-width: 760px; }
   .log-note { font-size: 11px; opacity: .85; }
+  /* パソコン表示: 盤面を主役にする。モード切替と面ボタンは盤面の上に
+     積まず右列へ寄せる（外部面＋星＋いたずら印で面ボタンが2段に
+     なると、その分だけ盤面が下へ押されて高さ上限で縮んでいた。
+     右列なら面数や文章の長さが変わっても盤面の大きさ・位置は不変）。
+     右列は操作（スタート・トレイ）を上に、文章ヒント・モード・
+     面ボタン・あそびかたをその下に置く */
   @media (min-width: 920px) {
     .wrap {
-      max-width: 1420px; display: grid; grid-template-columns: auto 312px;
-      column-gap: 20px; align-items: start; justify-content: center;
+      max-width: 1560px; display: grid; grid-template-columns: auto 312px;
+      column-gap: 18px; align-items: start; justify-content: center;
     }
-    header { grid-column: 1 / -1; }
-    .mode-tabs { grid-column: 1 / -1; }
-    .pill-row { grid-column: 1 / -1; justify-self: center; }
-    .stage-box { grid-column: 1; grid-row: 4 / 9; width: min(calc(100vw - 372px), 1060px, calc((100dvh - var(--bottom-padding, 0px) - 200px) * 1.5)); }
-    .tutorial { grid-column: 2; grid-row: 4; }
-    .controls { grid-column: 2; grid-row: 5; }
+    header { grid-column: 1 / -1; grid-row: 1; }
+    .stage-box {
+      grid-column: 1; grid-row: 2 / 9;
+      /* 上はヘッダー1段だけ（約58px）なので、高さは画面ほぼいっぱい
+         まで使える。幅は右列312px＋余白を引いた残り、上限1200px */
+      width: min(calc(100vw - 372px), 1200px, calc((100dvh - var(--bottom-padding, 0px) - 84px) * 1.5));
+    }
+    .controls { grid-column: 2; grid-row: 2; }
     #startBtn { flex: 1 1 100%; }
     .controls button { flex: 1; }
     #selName { flex: 1; }
-    .tray { grid-column: 2; grid-row: 6; }
+    .tutorial { grid-column: 2; grid-row: 3; }
+    .tray { grid-column: 2; grid-row: 4; }
     .tray-head .t { white-space: nowrap; }
     .tray-head .hint-text { white-space: nowrap; font-size: 11px; }
+    .mode-tabs { grid-column: 2; grid-row: 5; }
+    .mode-tab { font-size: 14px; padding: 7px 6px; }
+    .mode-tab .sub { font-size: 10px; }
+    .pill-row { grid-column: 2; grid-row: 6; justify-content: flex-start; gap: 5px; }
+    .pill { min-height: 32px; padding: 2px 8px; font-size: 12.5px; }
+    .pill .stars { font-size: 10px; letter-spacing: 0; }
     .howto { grid-column: 2; grid-row: 7; text-align: left; }
   }
   /* 横長の低い画面（横持ちスマホ等）: 説明文は畳み、盤面を高さいっぱいに。
