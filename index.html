@@ -86,9 +86,15 @@
   .pill.hard.cur { background-color: #d97a4a; color: #fffdf4; }
   .pill .stars { color: #e8a020; font-size: 12px; letter-spacing: 1px; }
   .pill.cur .stars { color: #ffe9a8; }
-  /* いたずらスタンプ済みの面だけに付く小さな紫の印（未達成の面には出ない） */
+  /* いたずらスタンプ済みの面に付く小さな紫の印。初めて1つ取るまでは
+     取れる面かどうか分かる印を一切出さず、取ったあとだけ未達成の
+     対象面に薄い「？」を付ける（取れない面には付けない） */
   .pill .prank-mark, .menu-stage .prank-mark { color: #8e6cc8; font-size: 11px; }
   .pill.cur .prank-mark, .menu-stage.cur .prank-mark { color: #e6d9ff; }
+  .pill .prank-maybe, .menu-stage .prank-maybe {
+    color: rgba(142,108,200,.48); font-size: 10.5px; font-weight: 900;
+  }
+  .pill.cur .prank-maybe, .menu-stage.cur .prank-maybe { color: rgba(230,217,255,.62); }
   .tutorial {
     width: 100%; max-width: 900px; background-color: #fffdf4;
     background-image: repeating-linear-gradient(115deg, rgba(176,137,84,.06) 0 2px, transparent 2px 7px);
@@ -211,6 +217,8 @@
     box-shadow: 2px 2px 0 rgba(101,74,148,.55); transform: rotate(-1deg);
   }
   .fail-prank.show { display: block; }
+  /* 初めて取ったときの「他の面にも…」の一文 */
+  .fail-prank .fp-sub { display: block; font-size: 12px; font-weight: 700; margin-top: 1px; }
   .clear-overlay {
     position: absolute; inset: 0; display: none; z-index: 7;
     align-items: center; justify-content: center; flex-direction: column; gap: 10px;
@@ -763,6 +771,7 @@
   .nb-foot { text-align: center; font-weight: 900; font-size: 14px; color: #6b4f36; }
   .nb-foot .sub { display: block; font-size: 12px; font-weight: 700; color: #8a6d4f; margin-top: 1px; }
   .nb-foot .nb-prank { color: #654a94; font-weight: 900; }
+  .nb-foot .nb-prank-note { color: #8e6cc8; }
   @media (orientation: landscape) and (max-height: 560px) {
     .notebook-panel { padding: 8px 14px 10px; gap: 6px; }
     .nb-title { font-size: 18px; }
@@ -1270,7 +1279,8 @@
   #coverFsBtn { display: none; flex: 1.35 1 auto; background-color: #ffd968; }
   body.fs-ok #coverFsBtn { display: block; }
   body.force-land #coverFsBtn { display: none; }
-  /* いたずらスタンプの集計: 1つでも集めたら表紙に小さく出す（未発見の間は隠す） */
+  /* いたずらスタンプの集計: 存在に気づけるよう0個のときから小さく出す。
+     未発見の間は少し控えめにして、表紙の主役を邪魔しない */
   .cover-prank-record {
     display: none; align-self: center; text-align: center;
     font-weight: 900; font-size: 12.5px; color: #654a94;
@@ -1279,6 +1289,12 @@
     box-shadow: 2px 2px 0 rgba(101,74,148,.45); transform: rotate(.6deg);
   }
   .cover-prank-record.show { display: block; }
+  .cover-prank-record.undiscovered {
+    font-size: 11.5px; color: #7a5fa8; padding: 1px 12px;
+    background: rgba(243,232,255,.82); border-width: 1.5px;
+    box-shadow: 1.5px 1.5px 0 rgba(101,74,148,.35);
+  }
+  body.cover-land .cover-prank-record { font-size: 11.5px; padding: 1px 12px; }
   .cover-record {
     display: none; align-self: center; text-align: center;
     font-weight: 900; font-size: 13px; color: #6b4f36;
@@ -1533,7 +1549,7 @@
         <div class="sun">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div>
       </div>
       <div class="nb-grid" id="nbGrid"></div>
-      <div class="nb-foot"><span id="nbTotal"></span><span class="sub">1面でもはいたつできた日に印が付くよ。休んだ日があっても消えないよ</span><span class="sub nb-prank" id="nbPrank"></span></div>
+      <div class="nb-foot"><span id="nbTotal"></span><span class="sub">1面でもはいたつできた日に印が付くよ。休んだ日があっても消えないよ</span><span class="sub nb-prank" id="nbPrank"></span><span class="sub nb-prank-note" id="nbPrankNote"></span></div>
     </div>
   </div>
 
@@ -2392,7 +2408,8 @@ var bestByMode = {
    目を回す／どんぐり=星の切手を2つ集めてから手紙を水に落とす。
    どんぐりは水に落とすだけだと簡単な面が多いため、切手2つを条件に
    した。どのルート・道具でも、切手2つ＋水落ちなら成功）。
-   どの面で取れるかは伏せ、取れた面にだけ面選択で小さな印を出す。
+   どの面で取れるかは、初めて1つ取るまで伏せる。取ったあとは
+   未達成の対象面に薄い「？」、取れた面に✿を面選択・メニューへ出す。
    集計の分母は「達成できる面」だけにする。内蔵面はシミュレーション
    探索で達成を確認できた面を下の表に持ち（水のない面や落差の足りない
    面は対象外）、外部面は地形・水・道具から判定する。探索で達成
@@ -2407,7 +2424,8 @@ var prankStamps = {
   walk: WALK_STAGES.map(function () { return false; })
 };
 var lastFailPrank = null; /* 直近の失敗がいたずら判定だったか（"fall"/"water"） */
-var lastFailPrankNear = false; /* 切手が足りずに水に落として、切手のヒントを出したか */
+var lastFailPrankNear = false; /* 条件に近い失敗で、いたずらのヒントを出したか */
+var prankWaterHintShown = false; /* おさんぽの川落ちヒントは1回の訪問で1度だけ（うるさくしない） */
 /* 内蔵面のうち、いたずらスタンプを達成できる面（探索で確認済み） */
 var PRANK_BUILTIN_TARGETS = {
   /* どんぐり内蔵18面: 切手2つ＋水落ちができた面だけ true */
@@ -2499,6 +2517,18 @@ function prankStampCount() {
   return n;
 }
 function hasPrankStamp(mk, i) { return !!(prankStamps[mk] && prankStamps[mk][i]); }
+function hasAnyPrankStamp(mk) {
+  return (prankStamps[mk] || []).some(function (v) { return !!v; });
+}
+/* 面選択・横画面メニュー共通の印。まだ1つも取っていない間は
+   対象面かどうか分かる印を出さず、初めて取ったあとだけ未達成の
+   対象面（分母に入っている面）に薄い「？」を付ける */
+function prankStageMark(mk, i, discovered) {
+  if (hasPrankStamp(mk, i)) return { html: '<span class="prank-mark" aria-hidden="true">✿</span>', label: " いたずらスタンプ済み" };
+  if (discovered && prankStageEligible(mk, i))
+    return { html: '<span class="prank-maybe" aria-hidden="true">？</span>', label: " いたずらスタンプが隠れているかも" };
+  return { html: "", label: "" };
+}
 /* 今の面のいたずらスタンプを付ける。既に持っていれば重複させない */
 function awardPrankStamp() {
   syncPrankStampArrays();
@@ -3043,8 +3073,16 @@ function renderNotebook() {
   }
   el.nbTotal.textContent = "印は全部で " + data.stamps.length + " 日分" +
     (monthStamps > 0 ? "（この月は " + monthStamps + " 日）" : "");
-  el.nbPrank.textContent = "✿ いたずらスタンプ " + prankStampCount() +
-    " / 全" + prankStampTotal() + "面";
+  /* いたずらスタンプは0個のときから欄を見せ、条件は明かさず
+     「配達とは違う達成が隠れている」ことだけ伝えて探すきっかけにする */
+  var nbPrankCount = prankStampCount(), nbPrankTotal = prankStampTotal();
+  el.nbPrank.textContent = "✿ いたずらスタンプ " + nbPrankCount +
+    " / 全" + nbPrankTotal + "面";
+  el.nbPrankNote.textContent = nbPrankCount === 0
+    ? "配達とは違う、いたずらな達成が隠れているかも…？"
+    : nbPrankCount >= nbPrankTotal
+      ? "全部集めたよ！すごいいたずら郵便屋さんだね"
+      : "他の面にも隠れているかも…？取れる面には薄い？、取れた面には✿が付くよ";
 }
 function showNotebook() {
   ensureAudio();
@@ -5180,7 +5218,16 @@ function stepWalker() {
   if (wtr && wk.x > wtr.x && wk.x < wtr.x + wtr.w && wk.y > wtr.y + 16) {
     SND.splash();
     spawnParticles(wk.x, wtr.y + 6, 16, ["#8fc7dd", "#cdeaf5"], 3.4, 34, 0.18, 4.4);
-    doFail("川に落ちちゃった…"); recordWalkTrail(); return;
+    /* 条件に近い失敗のきっかけ: おさんぽのいたずらをまだ取っておらず、
+       この面で達成できる場合だけ、訪問中1度だけ小さく知らせる。
+       条件の詳細（落差など）は言わない */
+    var waterHint = null;
+    if (!prankWaterHintShown && !hasAnyPrankStamp("walk") &&
+        prankStageEligible("walk", stageIdx)) {
+      prankWaterHintShown = true;
+      waterHint = "✿ 川じゃなくて地面に落ちてたら、何か起きたかも…？";
+    }
+    doFail("川に落ちちゃった…", null, waterHint); recordWalkTrail(); return;
   }
   if (wk.y > H - 8) { doFail("落ちちゃった…"); recordWalkTrail(); return; }
   if (runSteps > 1900) {
@@ -5210,7 +5257,7 @@ var el = {};
  "coverNewBadge","coverNewMain","coverNewSub","coverNotebookBtn",
  "coverPostcardBtn","coverPostcardBadge",
  "clearDaily","clearDailyText","clearTomorrow","clearPostcard","clearPostcardText",
- "notebookOverlay","nbCloseBtn","nbPrevBtn","nbNextBtn","nbMonth","nbGrid","nbTotal","nbPrank",
+ "notebookOverlay","nbCloseBtn","nbPrevBtn","nbNextBtn","nbMonth","nbGrid","nbTotal","nbPrank","nbPrankNote",
  "postcardOverlay","pcCloseBtn","pcTotal","pcGrid","pcFoot",
  "coverTownBtn","coverTownIcon","coverTownBadge",
  "townOverlay","townCloseBtn","townTotal","townScene","townNext","townList"]
@@ -5337,9 +5384,6 @@ function loadStage(idx, keepPlaced) {
   el.howto.innerHTML = (isWalk()
     ? "リス郵便局員は勝手に歩くよ。道具を置いて、ポストまで導いてね。壁に当たると向きを変えるよ。<br>木のシーソーは乗ると傾く橋になるよ。司書くまの看板の方向へリスが進むよ。クモの巣は受け止めて落とし、カメさんは往復して運び、枯れ枝の橋は渡ると折れちゃうよ。ふわふわひつじクッションは跳ね返さず勢いを止めて、傾きの方向へ歩き出せるよ。"
     : "置いた道具はドラッグで移動、タップで回転、ダブルタップ（右クリック）でトレイに戻せます。<br>木のシーソーは、端にどんぐりを勢いよく落とすと、反対側へポーンと大きく飛ぶよ。真ん中付近に落ちたり、転がって乗っただけでは飛ばないから、高いところから端を狙ってね。クモの巣は受け止めて落とし、カメさんは往復して運び、枯れ枝の橋は渡ると折れちゃうよ。ふわふわひつじクッションは跳ね返さず勢いを止めて、傾きの方向へゆっくり転がすよ。") +
-    '<br>' + (isWalk()
-      ? '通常の面にも、いたずらスタンプが隠れているかも…？'
-      : '通常の面にも、いたずらスタンプが隠れているかも…？星の切手を集めたあとのいたずらには、何かあるかも…？') +
     '<br><span class="log-note">匿名で遊んだ記録を集計しています</span>';
   updatePills(); updateTray(); updateControls(); updateSelBar();
   setPanelClosed(false);
@@ -5364,17 +5408,17 @@ function setGameMode(m) {
 }
 function updatePills() {
   el.stagePills.innerHTML = "";
+  var prankDiscovered = prankStampCount() > 0;
   stageList().forEach(function (s, i) {
     var b = document.createElement("button");
     b.className = "pill" + (i === stageIdx ? " cur" : "") +
       (i >= (gameMode === "walk" ? 4 : 6) ? " hard" : "");
     var st = "";
     for (var k = 0; k < bestArr()[i]; k++) st += "★";
-    var prankMark = hasPrankStamp(gameMode, i)
-      ? ' <span class="prank-mark" aria-hidden="true">✿</span>' : "";
-    b.innerHTML = (i + 1) + (st ? ' <span class="stars">' + st + "</span>" : "") + prankMark;
-    b.setAttribute("aria-label", (i + 1) + "面 " + s.name +
-      (hasPrankStamp(gameMode, i) ? " いたずらスタンプ済み" : ""));
+    var prankMark = prankStageMark(gameMode, i, prankDiscovered);
+    b.innerHTML = (i + 1) + (st ? ' <span class="stars">' + st + "</span>" : "") +
+      (prankMark.html ? " " + prankMark.html : "");
+    b.setAttribute("aria-label", (i + 1) + "面 " + s.name + prankMark.label);
     b.addEventListener("click", function () {
       ensureAudio();
       if (i === stageIdx) return;
@@ -5496,9 +5540,16 @@ function doFail(reason, prankKind, prankHint) {
   el.failBig.textContent = award ? "いたずらスタンプ！" : "おしい！";
   el.failReason.textContent = reason;
   if (award) {
-    el.failPrank.textContent = award.isNew
-      ? "✿ 隠し目標クリア！いたずらスタンプ " + award.count + " / 全" + award.total + "面"
-      : "✿ この面のいたずらスタンプは持ってるよ（" + award.count + " / 全" + award.total + "面）";
+    if (award.isNew && award.count === 1) {
+      /* 初めて取った瞬間に、他の面にもあることを伝えて探すきっかけにする */
+      el.failPrank.innerHTML = "✿ 隠し目標クリア！いたずらスタンプ " +
+        award.count + " / 全" + award.total + "面" +
+        '<span class="fp-sub">はじめてのいたずら！他の面にも隠れているかも…？</span>';
+    } else {
+      el.failPrank.textContent = award.isNew
+        ? "✿ 隠し目標クリア！いたずらスタンプ " + award.count + " / 全" + award.total + "面"
+        : "✿ この面のいたずらスタンプは持ってるよ（" + award.count + " / 全" + award.total + "面）";
+    }
     el.failPrank.classList.add("show");
     el.failBanner.classList.add("prank");
     var fx = prankKind === "fall" && walker ? { x: walker.x, y: walker.y - 76 }
@@ -5506,8 +5557,8 @@ function doFail(reason, prankKind, prankHint) {
            : { x: W / 2, y: H / 2 };
     spawnParticles(fx.x, fx.y, 30, ["#8e6cc8", "#ffd968", "#f2a7c3", "#fff3d6"], 3.6, 56, 0.06, 4.4);
   } else if (lastFailPrankNear) {
-    /* 隠し目標に届かなかった水落ち。星の切手が関係していることだけ
-       それとなく知らせる（条件の全部は言わない） */
+    /* 隠し目標に届かなかった近い失敗（切手不足の水落ち・おさんぽの
+       川落ち）。関係していることだけそれとなく知らせる（条件の全部は言わない） */
     el.failPrank.textContent = prankHint;
     el.failPrank.classList.add("show");
     el.failBanner.classList.remove("prank");
@@ -6031,18 +6082,18 @@ function updateMenu() {
   el.menuHowto.innerHTML = el.howto.innerHTML;
   el.menuStages.className = "menu-stages";
   el.menuStages.innerHTML = "";
+  var prankDiscovered = prankStampCount() > 0;
   stageList().forEach(function (s, i) {
     var b = document.createElement("button");
     b.className = "menu-stage" + (i === stageIdx ? " cur" : "") +
       (i >= (gameMode === "walk" ? 4 : 6) ? " hard" : "");
     var st = "";
     for (var k = 0; k < bestArr()[i]; k++) st += "★";
-    if (hasPrankStamp(gameMode, i))
-      st += (st ? " " : "") + '<span class="prank-mark">✿</span>';
+    var prankMark = prankStageMark(gameMode, i, prankDiscovered);
+    if (prankMark.html) st += (st ? " " : "") + prankMark.html;
     b.innerHTML = (i + 1) + '<span class="stars">' + st + "</span>";
     b.setAttribute("aria-label", (i + 1) + "面 " + s.name +
-      (bestArr()[i] > 0 ? " 星" + bestArr()[i] + "個" : "") +
-      (hasPrankStamp(gameMode, i) ? " いたずらスタンプ済み" : ""));
+      (bestArr()[i] > 0 ? " 星" + bestArr()[i] + "個" : "") + prankMark.label);
     if (i === stageIdx) b.setAttribute("aria-current", "true");
     b.addEventListener("click", function (ev) {
       ensureAudio();
@@ -6212,15 +6263,14 @@ function updateCover() {
   var st = normalList[idx];
   el.coverStartSub.textContent =
     (normalMode === "walk" ? "おさんぽ配達 " : "どんぐり配達 ") + (idx + 1) + "面「" + st.name + "」から";
-  /* いたずらスタンプは1つでも集めたら表紙に小さく出す（未発見の間は隠す） */
+  /* いたずらスタンプは存在に気づけるよう、0個のときから表紙に小さく出す
+     （未発見の間は控えめな見た目。条件は書かない） */
   var prankCount = prankStampCount();
-  if (prankCount > 0) {
-    el.coverPrankRecord.textContent =
-      "✿ いたずらスタンプ " + prankCount + " / 全" + prankStampTotal() + "面";
-    el.coverPrankRecord.classList.add("show");
-  } else {
-    el.coverPrankRecord.classList.remove("show");
-  }
+  el.coverPrankRecord.textContent =
+    "✿ いたずらスタンプ " + prankCount + " / 全" + prankStampTotal() + "面" +
+    (prankCount === 0 ? " ・ 隠れているかも…？" : "");
+  el.coverPrankRecord.classList.toggle("undiscovered", prankCount === 0);
+  el.coverPrankRecord.classList.add("show");
   updateDailyBadge(); /* 新しい面バッジ（未クリアの追加面があるときだけ） */
   var totals = coverTotals();
   if (totals.clears > 0) {
