@@ -1192,6 +1192,122 @@
     body.land-tight .tray, body.land-tight #panelBtn { transition: none; }
   }
 
+
+  /* ===== きせかえ（リス郵便局員のスキン集め） =====
+     星の切手・絵はがき・いたずらスタンプ・季節で集まる8種類。
+     表紙右上のチップから開く重ね表示（手帳・絵はがきと同じ方式）で、
+     まだ集まっていないものはシルエット＋条件だけ見せる */
+  #coverSkinBtn {
+    position: absolute; z-index: 3;
+    right: calc(17px + env(safe-area-inset-right, 0px));
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 12px 4px 6px; min-height: 38px;
+    font-size: 13px; font-weight: 900; white-space: nowrap;
+    background-color: rgba(255,248,234,.94); transform: rotate(1deg);
+  }
+  #coverSkinBtn img { width: 28px; height: 28px; object-fit: contain; pointer-events: none; }
+  #coverSkinBtn .pc-badge { top: -8px; right: -4px; }
+  .skin-overlay {
+    position: fixed; left: var(--vv-left); top: var(--vv-top);
+    width: var(--vvw); height: var(--vvh);
+    z-index: 48; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(91,70,54,.42); padding: 10px;
+  }
+  body.force-land .skin-overlay {
+    left: 0; top: 0;
+    width: var(--vvh); height: var(--vvw);
+  }
+  .skin-overlay.show { display: flex; }
+  .skin-panel {
+    width: min(680px, 100%);
+    max-height: 100%; overflow-y: auto;
+    background-color: #fff8ea;
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 27px, rgba(176,137,84,.14) 27px 28px),
+      repeating-linear-gradient(115deg, rgba(176,137,84,.07) 0 2px, transparent 2px 7px);
+    border: 3.5px solid #6b4f36; border-radius: 22px 26px 21px 28px / 26px 21px 28px 22px;
+    box-shadow: 5px 6px 0 rgba(91,70,54,.55);
+    padding: 12px 16px 14px; line-height: 1.4;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .skin-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .skin-title {
+    font-family: "Kaisei Decol", "Zen Maru Gothic", serif; font-weight: 700;
+    font-size: 21px; letter-spacing: .06em; transform: rotate(-1deg);
+  }
+  .skin-title .star { color: #d94f3d; }
+  #skinCloseBtn { padding: 4px 14px; font-size: 14px; min-height: 34px; white-space: nowrap; }
+  .skin-total { font-weight: 900; font-size: 14px; color: #6b4f36; }
+  .skin-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px 10px; padding: 2px 2px 4px;
+  }
+  .skin-card {
+    position: relative; min-width: 0; min-height: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    padding: 8px 6px 9px; text-align: center;
+    background-color: rgba(255,253,244,.92);
+  }
+  .skin-card:nth-child(odd) { transform: rotate(-.6deg); }
+  .skin-card:nth-child(even) { transform: rotate(.6deg); }
+  .skin-card img {
+    width: min(104px, 72%); aspect-ratio: 312 / 324; object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(2px 3px 0 rgba(107,79,54,.25));
+  }
+  .skin-card.locked { cursor: default; opacity: .88; }
+  .skin-card.locked img { filter: brightness(0) opacity(.16); }
+  .skin-card.cur {
+    background-color: #e6f2dc; border-color: #4c7a3f;
+    box-shadow: 3px 4px 0 rgba(76,122,63,.65);
+  }
+  .skin-name { font-weight: 900; font-size: 15px; line-height: 1.3; }
+  .skin-card.locked .skin-name { color: #8a6d4f; }
+  .skin-cond {
+    font-weight: 700; font-size: 12px; color: #8a6d4f; line-height: 1.35;
+    background: rgba(247,234,208,.9); border-radius: 999px; padding: 1px 10px;
+  }
+  .skin-status { font-weight: 900; font-size: 12.5px; color: #6b4f36; margin-top: 2px; }
+  .skin-card.cur .skin-status { color: #4c7a3f; }
+  .skin-new {
+    position: absolute; top: -8px; right: -4px; z-index: 1;
+    background: #d94f3d; color: #fff8ea;
+    border: 2.5px solid #5b4636; border-radius: 999px;
+    font-size: 11px; font-weight: 900; line-height: 1;
+    padding: 3px 8px; transform: rotate(7deg); pointer-events: none;
+  }
+  .skin-foot { text-align: center; font-weight: 700; font-size: 12px; color: #8a6d4f; }
+  @media (min-width: 640px) {
+    .skin-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .skin-card img { width: min(86px, 68%); }
+    .skin-name { font-size: 14px; }
+    .skin-cond { font-size: 11px; padding: 1px 7px; }
+  }
+  @media (max-width: 560px) {
+    .skin-panel { padding: 10px 11px 12px; }
+    .skin-grid { gap: 8px; }
+    .skin-card { padding: 6px 4px 7px; }
+    .skin-card img { width: min(66px, 58%); }
+    .skin-name { font-size: 13px; }
+    .skin-cond { font-size: 10.5px; padding: 1px 6px; }
+    .skin-status { font-size: 11.5px; }
+    .skin-total { font-size: 13px; }
+    #coverSkinBtn { font-size: 12px; min-height: 34px; padding: 3px 10px 3px 5px; }
+    #coverSkinBtn img { width: 24px; height: 24px; }
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .skin-panel { padding: 7px 14px 8px; gap: 3px; }
+    .skin-title { font-size: 18px; }
+    .skin-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .skin-card { padding: 4px 4px 5px; }
+    .skin-card img { width: min(52px, 56%); }
+    .skin-name { font-size: 12.5px; }
+    .skin-cond { font-size: 10.5px; }
+    .skin-status { font-size: 11px; }
+  }
+
   /* ===== 表紙（トップページ） =====
      開いたとき最初に出る絵本の表紙。水彩背景の上にタイトルと
      リス郵便局員・赤いポストを置き、ボタン1つで続きの面へ入れる。
@@ -1601,9 +1717,22 @@
     </div>
   </div>
 
+  <div class="skin-overlay" id="skinOverlay">
+    <div class="skin-panel" role="dialog" aria-modal="true" aria-labelledby="skinTitle">
+      <div class="skin-head">
+        <span class="skin-title" id="skinTitle"><span class="star">✿</span> きせかえ</span>
+        <button id="skinCloseBtn">とじる ✕</button>
+      </div>
+      <div class="skin-total" id="skinTotal"></div>
+      <div class="skin-grid" id="skinGrid"></div>
+      <div class="skin-foot">集まったスキンをタップすると、リス郵便局員が着せ替えるよ</div>
+    </div>
+  </div>
+
   <section class="cover-overlay show" id="coverOverlay" aria-label="表紙">
     <img class="cover-bg" id="coverBg" alt="">
     <button id="coverTownBtn"><img id="coverTownIcon" alt="">町のようす<span class="pc-badge" id="coverTownBadge" aria-hidden="true"></span></button>
+    <button id="coverSkinBtn"><img id="coverSkinIcon" alt="">きせかえ<span class="pc-badge" id="coverSkinBadge" aria-hidden="true"></span></button>
     <div class="cover-inner">
       <div class="cover-head">
         <span class="cover-kicker">どんぐり郵便</span>
@@ -1777,11 +1906,407 @@ function imgReady(name) {
    cx・feetY を基準に高さ h で描く。コマが未読込なら歩き1コマ目で代用する */
 var SQUIRREL_WALK = ["squirrel", "squirrelWalk2", "squirrelWalk3", "squirrelWalk4"];
 function drawSquirrelFrame(name, cx, feetY, h) {
-  var im = imgReady(name) ? IMG[name] : (imgReady("squirrel") ? IMG.squirrel : null);
-  if (!im) return false;
+  var key = imgReady(name) ? name : (imgReady("squirrel") ? "squirrel" : null);
+  if (!key) return false;
+  var im = skinFrameCanvas(key, currentSkinId()) || IMG[key];
   var w = h * 312 / 324;
   ctx.drawImage(im, cx - w / 2, feetY - h * 0.963, w, h);
   return true;
+}
+
+/* ================= きせかえ（スキン集め） =================
+   リス郵便局員の帽子とバッグの色・小物が変わる8種類。集まる条件は
+   既存の記録（星の切手・絵はがき・いたずらスタンプ）からそのまま
+   判定するので、更新前から条件を満たしている人は最初から解放済み。
+   季節ものだけ、その時期（夏6〜8月・冬12〜2月）に開いたことを
+   端末に残し、以後はいつでも使える。選んだスキンと確認済みも
+   端末にだけ保存し、本編の記録・判定・面の解き方には触れない。
+   見た目は既存フレーム（全コマ312×324）の帽子（青い画素）と
+   バッグ・肩ひも（茶色の画素）だけを色替えし、花・ひまわり・星・
+   マフラーの小物をコマごとの帽子の位置に合わせて描き足す。
+   顔・体・ほっぺは元のまま。色替え済みコマはキャンバスに
+   キャッシュし、表紙・町・トレイなどのDOM画像には同じ絵を
+   data URI で渡す（単一HTML書き出しでもそのまま動く） */
+var SKIN_KEY = "yuubin_skin_v1";
+var SKINS = [
+  { id: "blue",   name: "いつもの青",     cond: "最初から",
+    hat: null, bag: null, acc: null },
+  { id: "red",    name: "ポストの赤",     cond: "星の切手10個",
+    hat: [198, 62, 48], bag: [176, 52, 44], acc: null },
+  { id: "green",  name: "森の緑",         cond: "星の切手30個",
+    hat: [62, 140, 80], bag: [84, 150, 64], acc: null },
+  { id: "sakura", name: "桜ピンク",       cond: "絵はがき3枚完成",
+    hat: [238, 130, 170], bag: [190, 80, 110], acc: "flower" },
+  { id: "sun",    name: "ひまわり黄",     cond: "夏の時期（6〜8月）に遊ぶ",
+    hat: [240, 190, 60], bag: null, acc: "sunflower" },
+  { id: "prank",  name: "いたずら紫",     cond: "いたずらスタンプ5個",
+    hat: [126, 86, 196], bag: [150, 64, 170], acc: "starPurple" },
+  { id: "winter", name: "冬のマフラー",   cond: "冬の時期（12〜2月）に遊ぶ",
+    hat: [150, 190, 225], bag: null, acc: "muffler" },
+  { id: "gold",   name: "金の局長さん",   cond: "星の切手80個",
+    hat: [232, 170, 40], bag: null, acc: "starGold" }
+];
+var skinState = { selected: "blue", summer: false, winter: false, seen: ["blue"] };
+var skinOpen = false;
+function skinById(id) {
+  for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id) return SKINS[i];
+  return SKINS[0];
+}
+function currentSkinId() { return skinState.selected; }
+function currentSkin() { return skinById(skinState.selected); }
+function skinHatCss() {
+  var hat = currentSkin().hat;
+  return hat ? "rgb(" + hat[0] + "," + hat[1] + "," + hat[2] + ")" : "#4a7fb5";
+}
+/* 集まる条件を満たしているか。既存記録からその場で判定する */
+function skinUnlocked(skin) {
+  switch (skin.id) {
+    case "blue": return true;
+    case "red": return stampTotal() >= 10;
+    case "green": return stampTotal() >= 30;
+    case "sakura": return postcardDoneCount(stampTotal()) >= 3;
+    case "sun": return !!skinState.summer;
+    case "prank": return prankStampCount() >= 5;
+    case "winter": return !!skinState.winter;
+    case "gold": return stampTotal() >= 80;
+  }
+  return false;
+}
+function unlockedSkinIds() {
+  return SKINS.filter(skinUnlocked).map(function (sk) { return sk.id; });
+}
+/* 条件までの進み具合（着せ替え画面の小さな表示用） */
+function skinProgressText(skin) {
+  switch (skin.id) {
+    case "red": return "星の切手 " + Math.min(stampTotal(), 10) + " / 10個";
+    case "green": return "星の切手 " + Math.min(stampTotal(), 30) + " / 30個";
+    case "gold": return "星の切手 " + Math.min(stampTotal(), 80) + " / 80個";
+    case "sakura":
+      return "絵はがき " + Math.min(postcardDoneCount(stampTotal()), 3) + " / 3枚";
+    case "prank":
+      return "いたずらスタンプ " + Math.min(prankStampCount(), 5) + " / 5個";
+  }
+  return "";
+}
+function saveSkinState() {
+  if (typeof logSuppressed !== "undefined" && logSuppressed) return;
+  try { localStorage.setItem(SKIN_KEY, JSON.stringify(skinState)); } catch (e) {}
+}
+function loadSkinState() {
+  var raw;
+  try { raw = localStorage.getItem(SKIN_KEY); } catch (e) { raw = null; }
+  if (raw) {
+    try {
+      var data = JSON.parse(raw);
+      if (data && typeof data === "object") {
+        if (SKINS.some(function (sk) { return sk.id === data.selected; }))
+          skinState.selected = data.selected;
+        skinState.summer = !!data.summer;
+        skinState.winter = !!data.winter;
+        if (Array.isArray(data.seen))
+          skinState.seen = data.seen.filter(function (id) {
+            return SKINS.some(function (sk) { return sk.id === id; });
+          });
+        if (skinState.seen.indexOf("blue") < 0) skinState.seen.push("blue");
+      }
+    } catch (e) { /* 壊れていたら最初から */ }
+  }
+  checkSeasonSkins();
+  /* 選んでいたスキンが（記録の消去などで）未解放ならいつもの青に戻す */
+  if (!skinUnlocked(currentSkin())) skinState.selected = "blue";
+}
+/* 季節スキン: その時期に開いたら解放し、以後はいつでも使える */
+function checkSeasonSkins() {
+  var month = new Date().getMonth() + 1;
+  var changed = false;
+  if (month >= 6 && month <= 8 && !skinState.summer) {
+    skinState.summer = true; changed = true;
+  }
+  if ((month === 12 || month <= 2) && !skinState.winter) {
+    skinState.winter = true; changed = true;
+  }
+  if (changed) saveSkinState();
+  return changed;
+}
+function skinUnseenIds() {
+  return unlockedSkinIds().filter(function (id) {
+    return skinState.seen.indexOf(id) < 0;
+  });
+}
+function updateSkinBadge() {
+  if (!el.coverSkinBadge) return;
+  var unseen = skinUnseenIds();
+  el.coverSkinBadge.textContent = unseen.length > 0 ? String(unseen.length) : "";
+  el.coverSkinBadge.classList.toggle("show", unseen.length > 0);
+  el.coverSkinBtn.setAttribute("aria-label",
+    unseen.length > 0
+      ? "きせかえ（新しいスキンが" + unseen.length + "つ集まったよ）"
+      : "きせかえ");
+}
+/* ---- 色替え＋小物の描画 ---- */
+var skinCanvasCache = {}; /* "skinId:frameKey" -> canvas */
+var skinUrlCache = {};
+function skinPointInPoly(x, y, poly) {
+  var inside = false;
+  for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if (((yi > y) !== (yj > y)) &&
+        x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function skinRoundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+function skinDrawStar(g, cx, cy, radius, fill) {
+  g.beginPath();
+  for (var i = 0; i < 10; i++) {
+    var ang = -Math.PI / 2 + i * Math.PI / 5;
+    var rad = i % 2 === 0 ? radius : radius * 0.45;
+    var x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad;
+    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.closePath();
+  g.fillStyle = fill; g.fill();
+  g.strokeStyle = "#5b4636"; g.lineWidth = 3; g.lineJoin = "round"; g.stroke();
+}
+function skinDrawAccessory(g, acc, hatBox) {
+  var hx0 = hatBox[0], hx1 = hatBox[1], hy0 = hatBox[2];
+  var i, ang, x, y;
+  if (acc === "flower") {
+    var fx = hx1 + 26, fy = hy0 + 8;
+    for (i = 0; i < 5; i++) {
+      ang = i / 5 * Math.PI * 2 - Math.PI / 2;
+      x = fx + Math.cos(ang) * 13; y = fy + Math.sin(ang) * 13;
+      g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2);
+      g.fillStyle = "#f696be"; g.fill();
+      g.strokeStyle = "#5b4636"; g.lineWidth = 3; g.stroke();
+    }
+    g.beginPath(); g.arc(fx, fy, 8, 0, Math.PI * 2);
+    g.fillStyle = "#ffd968"; g.fill(); g.stroke();
+  } else if (acc === "sunflower") {
+    var sx = hx1 + 28, sy = hy0 + 10;
+    for (i = 0; i < 10; i++) {
+      ang = i / 10 * Math.PI * 2;
+      x = sx + Math.cos(ang) * 17; y = sy + Math.sin(ang) * 17;
+      g.beginPath(); g.ellipse(x, y, 10, 7, ang, 0, Math.PI * 2);
+      g.fillStyle = "#fac832"; g.fill();
+      g.strokeStyle = "#5b4636"; g.lineWidth = 2; g.stroke();
+    }
+    g.beginPath(); g.arc(sx, sy, 13, 0, Math.PI * 2);
+    g.fillStyle = "#7a4a26"; g.fill();
+    g.strokeStyle = "#5b4636"; g.lineWidth = 3; g.stroke();
+    g.fillStyle = "#503018";
+    [[-6, -4], [0, 3], [6, -4], [-3, 7], [5, 6]].forEach(function (d) {
+      g.beginPath(); g.arc(sx + d[0], sy + d[1], 2, 0, Math.PI * 2); g.fill();
+    });
+  } else if (acc === "starPurple" || acc === "starGold") {
+    var col = acc === "starGold" ? "#ffc93c" : "#a06edc";
+    skinDrawStar(g, hx1 + 28, hy0 + 6, 17, col);
+    skinDrawStar(g, hx0 - 34, hy0 + 34, 10, col);
+    if (acc === "starGold") skinDrawStar(g, hx1 + 40, hy0 + 52, 10, col);
+  } else if (acc === "muffler") {
+    /* ほっぺの下の首元に、赤白しまのマフラー。コマが上下しても
+       帽子の位置から追随するので、歩き・ジャンプでもずれない */
+    var my = hy0 + 148, mx0 = 112, mx1 = 238;
+    skinRoundRect(g, 196, my + 14, 32, 64, 8);
+    g.fillStyle = "#d94f3d"; g.fill();
+    g.strokeStyle = "#5b4636"; g.lineWidth = 4; g.stroke();
+    g.save();
+    skinRoundRect(g, 196, my + 14, 32, 64, 8); g.clip();
+    g.fillStyle = "#fff8ea";
+    for (y = my + 26; y < my + 74; y += 16) g.fillRect(196, y, 32, 7);
+    g.restore();
+    g.strokeStyle = "#d94f3d"; g.lineWidth = 3; g.lineCap = "round";
+    for (x = 200; x < 226; x += 6) {
+      g.beginPath(); g.moveTo(x, my + 78); g.lineTo(x, my + 88); g.stroke();
+    }
+    skinRoundRect(g, mx0, my, mx1 - mx0, 30, 14);
+    g.fillStyle = "#d94f3d"; g.fill();
+    g.strokeStyle = "#5b4636"; g.lineWidth = 4; g.stroke();
+    g.save();
+    skinRoundRect(g, mx0, my, mx1 - mx0, 30, 14); g.clip();
+    g.fillStyle = "#fff8ea";
+    for (x = mx0 + 14; x < mx1 - 6; x += 24) g.fillRect(x, my, 10, 30);
+    g.restore();
+  }
+}
+/* フレーム1コマをスキンの見た目にしたキャンバス。元の青・茶のままの
+   スキンや画像未読込のときは null（呼び出し側が元画像を使う） */
+function skinFrameCanvas(frameKey, skinId) {
+  var skin = skinById(skinId);
+  if (!skin.hat && !skin.bag && !skin.acc) return null;
+  if (!imgReady(frameKey)) return null;
+  var cacheKey = skin.id + ":" + frameKey;
+  if (skinCanvasCache[cacheKey]) return skinCanvasCache[cacheKey];
+  var cv = document.createElement("canvas");
+  cv.width = 312; cv.height = 324;
+  var g = cv.getContext("2d");
+  g.drawImage(IMG[frameKey], 0, 0, 312, 324);
+  var data;
+  try { data = g.getImageData(0, 0, 312, 324); }
+  catch (e) { return null; } /* 読めない環境では元画像のまま */
+  var px = data.data;
+  /* 帽子（青い画素）の範囲。小物の位置とバッグの上下ずれの基準 */
+  var hx0 = 312, hx1 = 0, hy0 = 324, hy1 = 0, x, y, i;
+  for (y = 0; y < 324; y++) {
+    for (x = 0; x < 312; x++) {
+      i = (y * 312 + x) * 4;
+      if (px[i + 3] > 40 && px[i + 2] > px[i] + 12 && px[i + 2] >= px[i + 1] - 5) {
+        if (x < hx0) hx0 = x;
+        if (x > hx1) hx1 = x;
+        if (y < hy0) hy0 = y;
+        if (y > hy1) hy1 = y;
+      }
+    }
+  }
+  if (hx1 === 0) { hx0 = 143; hx1 = 207; hy0 = 36; hy1 = 76; }
+  var dy = hy0 - 36;
+  var bagPoly = [[98, 214 + dy], [150, 206 + dy], [164, 224 + dy],
+                 [160, 272 + dy], [104, 280 + dy], [96, 252 + dy]];
+  var strapPoly = [[150, 260 + dy], [224, 186 + dy], [234, 194 + dy],
+                   [162, 270 + dy]];
+  for (y = 0; y < 324; y++) {
+    for (x = 0; x < 312; x++) {
+      i = (y * 312 + x) * 4;
+      var r = px[i], gg = px[i + 1], b = px[i + 2], a = px[i + 3];
+      if (a < 20) continue;
+      if (skin.hat && b > r + 12 && b >= gg - 5) {
+        /* 帽子の青だけを、明暗を残して色替えする（つばの濃紺はそのまま） */
+        var lum = Math.max(0.45, Math.min(1.45,
+          (0.299 * r + 0.587 * gg + 0.114 * b) / 105));
+        px[i] = Math.min(255, skin.hat[0] * lum);
+        px[i + 1] = Math.min(255, skin.hat[1] * lum);
+        px[i + 2] = Math.min(255, skin.hat[2] * lum);
+      } else if (skin.bag && r >= 130 && r <= 195 &&
+                 gg / r >= 0.66 && gg / r <= 0.695 &&
+                 b / r >= 0.42 && b / r <= 0.52 &&
+                 (skinPointInPoly(x, y, bagPoly) ||
+                  skinPointInPoly(x, y, strapPoly))) {
+        /* バッグと肩ひもの茶色だけ。体の茶・しっぽの縞は色の比率で除く */
+        var blum = Math.max(0.5, Math.min(1.4,
+          (0.299 * r + 0.587 * gg + 0.114 * b) / 120));
+        px[i] = Math.min(255, skin.bag[0] * blum);
+        px[i + 1] = Math.min(255, skin.bag[1] * blum);
+        px[i + 2] = Math.min(255, skin.bag[2] * blum);
+      }
+    }
+  }
+  g.putImageData(data, 0, 0);
+  if (skin.acc) skinDrawAccessory(g, skin.acc, [hx0, hx1, hy0, hy1]);
+  skinCanvasCache[cacheKey] = cv;
+  return cv;
+}
+function skinFrameURL(frameKey, skinId) {
+  var cv = skinFrameCanvas(frameKey, skinId || currentSkinId());
+  if (!cv) return IMG_SRC[frameKey];
+  var cacheKey = (skinId || currentSkinId()) + ":" + frameKey;
+  if (!skinUrlCache[cacheKey]) {
+    try { skinUrlCache[cacheKey] = cv.toDataURL("image/png"); }
+    catch (e) { return IMG_SRC[frameKey]; }
+  }
+  return skinUrlCache[cacheKey];
+}
+/* 表紙のリスと入口チップに今のスキンを反映する */
+function applySkinToDom() {
+  if (el.coverSquirrel) el.coverSquirrel.src = skinFrameURL("squirrelJump");
+  if (el.coverSkinIcon) el.coverSkinIcon.src = skinFrameURL("squirrelCatch");
+  updateSkinBadge();
+}
+function selectSkin(id) {
+  var skin = skinById(id);
+  if (!skinUnlocked(skin)) return false;
+  skinState.selected = skin.id;
+  if (skinState.seen.indexOf(skin.id) < 0) skinState.seen.push(skin.id);
+  saveSkinState();
+  applySkinToDom();
+  if (typeof updateTray === "function" && el.trayItems) updateTray();
+  if (skinOpen) renderSkins();
+  return true;
+}
+function renderSkins() {
+  checkSeasonSkins();
+  var unseen = skinUnseenIds();
+  var unlocked = unlockedSkinIds();
+  el.skinTotal.textContent = "集まったスキン " + unlocked.length +
+    " / 全" + SKINS.length + "種類" +
+    (unseen.length > 0 ? " ・ 新しいスキンが集まったよ！" : "");
+  el.skinGrid.innerHTML = "";
+  SKINS.forEach(function (skin) {
+    var isUnlocked = skinUnlocked(skin);
+    var isCur = skin.id === currentSkinId();
+    var card = document.createElement("button");
+    card.className = "skin-card" + (isUnlocked ? "" : " locked") +
+      (isCur ? " cur" : "");
+    card.disabled = !isUnlocked;
+    var progress = skinProgressText(skin);
+    card.setAttribute("aria-label",
+      skin.name + "。" + (isUnlocked
+        ? (isCur ? "いま着ているよ" : "タップで着せ替え")
+        : "まだ集まっていないよ。" + skin.cond +
+          (progress ? "（" + progress + "）" : "")));
+    var im = document.createElement("img");
+    im.alt = "";
+    im.draggable = false;
+    im.src = skinFrameURL("squirrel", skin.id);
+    card.appendChild(im);
+    var name = document.createElement("span");
+    name.className = "skin-name";
+    name.textContent = skin.name;
+    card.appendChild(name);
+    var cond = document.createElement("span");
+    cond.className = "skin-cond";
+    cond.textContent = skin.cond;
+    card.appendChild(cond);
+    var status = document.createElement("span");
+    status.className = "skin-status";
+    status.textContent = isCur ? "✿ いま着ているよ"
+      : isUnlocked ? "タップで着せ替え"
+      : progress ? progress : "まだ集まっていないよ";
+    card.appendChild(status);
+    if (unseen.indexOf(skin.id) >= 0) {
+      var badge = document.createElement("span");
+      badge.className = "skin-new";
+      badge.textContent = "NEW";
+      badge.setAttribute("aria-hidden", "true");
+      card.appendChild(badge);
+    }
+    if (isUnlocked) {
+      card.addEventListener("click", function () {
+        ensureAudio();
+        selectSkin(skin.id);
+        SND.star();
+      });
+    }
+    el.skinGrid.appendChild(card);
+  });
+}
+function showSkins() {
+  ensureAudio();
+  syncViewportVars();
+  renderSkins();
+  skinOpen = true;
+  el.skinOverlay.classList.add("show");
+  /* 開いたら新しいスキンは確認済みにして、入口の印を消す
+     （NEW の印は今回開いている間だけ見せる） */
+  unlockedSkinIds().forEach(function (id) {
+    if (skinState.seen.indexOf(id) < 0) skinState.seen.push(id);
+  });
+  saveSkinState();
+  updateSkinBadge();
+  el.skinCloseBtn.focus({ preventScroll: true });
+}
+function closeSkins() {
+  if (!skinOpen) return;
+  skinOpen = false;
+  el.skinOverlay.classList.remove("show");
+  if (coverOpen && el.coverSkinBtn) el.coverSkinBtn.focus({ preventScroll: true });
 }
 
 /* ================= ステージデータ ================= */
@@ -3529,11 +4054,13 @@ function makeTownElement(e, state, base, index, hue) {
     "hue-rotate(" + hue + "deg) drop-shadow(1.5px 2px 0 rgba(107,79,54,.22))";
   var frameEls = {};
   var frames = TOWN_FRAMES[key] || [key];
+  /* 町のリス（歩くリス・みんなの郵便屋さん）は今のスキンで出す */
+  var isSquirrel = key === "squirrel" || key === "squirrelSurprise";
   frames.forEach(function (frameKey, i) {
     var im = document.createElement("img");
     im.alt = "";
     im.draggable = false;
-    im.src = IMG_SRC[frameKey];
+    im.src = isSquirrel ? skinFrameURL(frameKey) : IMG_SRC[frameKey];
     if (i === 0) im.className = "town-base-frame";
     else {
       im.className = "town-frame";
@@ -3921,7 +4448,8 @@ function renderTown() {
     li.className = it.state;
     var im = document.createElement("img");
     im.alt = "";
-    im.src = IMG_SRC[it.els[0][0]];
+    im.src = it.els[0][0] === "squirrelSurprise"
+      ? skinFrameURL("squirrelSurprise") : IMG_SRC[it.els[0][0]];
     if (it.state === "done" && it.hue) im.style.filter = "hue-rotate(" + it.hue + "deg)";
     li.appendChild(im);
     var label = document.createElement("span");
@@ -5282,7 +5810,9 @@ var el = {};
  "notebookOverlay","nbCloseBtn","nbPrevBtn","nbNextBtn","nbMonth","nbGrid","nbTotal","nbPrank","nbPrankNote",
  "postcardOverlay","pcCloseBtn","pcTotal","pcGrid","pcFoot",
  "coverTownBtn","coverTownIcon","coverTownBadge",
- "townOverlay","townCloseBtn","townTotal","townScene","townNext","townList"]
+ "townOverlay","townCloseBtn","townTotal","townScene","townNext","townList",
+ "coverSkinBtn","coverSkinIcon","coverSkinBadge",
+ "skinOverlay","skinCloseBtn","skinTotal","skinGrid"]
  .forEach(function (id) { el[id] = document.getElementById(id); });
 
 function toast(msg, ms) {
@@ -5298,7 +5828,8 @@ function showToolPop(type) {
   var info = ITEM_INFO[type];
   if (!info) return;
   el.toolPop.dataset.type = type;
-  el.toolPopImg.src = TRAY_IMGS[type];
+  el.toolPopImg.src = type === "squirrel"
+    ? skinFrameURL("squirrelCatch") : TRAY_IMGS[type];
   el.toolPopName.textContent = info.name;
   el.toolPopDesc.textContent = info.pop || info.desc;
   el.toolPop.classList.add("show");
@@ -5459,7 +5990,8 @@ function updateTray() {
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
     card.setAttribute("aria-label", ITEM_INFO[def.type].name + " 残り" + rem + "。タップで説明、ドラッグで置く");
-    card.innerHTML = '<img src="' + TRAY_IMGS[def.type] + '" alt="">' +
+    card.innerHTML = '<img src="' + (def.type === "squirrel"
+        ? skinFrameURL("squirrelCatch") : TRAY_IMGS[def.type]) + '" alt="">' +
       '<div class="nm">' + ITEM_INFO[def.type].name + "</div>" +
       '<div class="ds">' + ITEM_INFO[def.type].desc + "</div>" +
       '<div class="cnt">×' + rem + "</div>";
@@ -5572,6 +6104,11 @@ function doFail(reason, prankKind, prankHint) {
         ? "✿ 隠し目標クリア！いたずらスタンプ " + award.count + " / 全" + award.total + "面"
         : "✿ この面のいたずらスタンプは持ってるよ（" + award.count + " / 全" + award.total + "面）";
     }
+    if (award.isNew && award.count === 5) {
+      /* いたずらスタンプ5個でスキン「いたずら紫」が集まる */
+      el.failPrank.innerHTML +=
+        '<span class="fp-sub">新しいスキン「いたずら紫」が集まったよ！表紙の「きせかえ」で着せ替えできるよ</span>';
+    }
     el.failPrank.classList.add("show");
     el.failBanner.classList.add("prank");
     var fx = prankKind === "fall" && walker ? { x: walker.x, y: walker.y - 76 }
@@ -5594,6 +6131,7 @@ function doFail(reason, prankKind, prankHint) {
   updateControls();
   if (award) {
     updatePills();
+    updateSkinBadge();
     if (menuOpen) updateMenu();
     if (coverOpen) updateCover();
   }
@@ -5619,6 +6157,7 @@ function doClear() {
   var rating = Math.min(3, 1 + got);
   var stampsBefore = stampTotal();
   var clearsBefore = clearTotal();
+  var skinsBefore = unlockedSkinIds();
   if (rating > bestArr()[stageIdx]) bestArr()[stageIdx] = rating;
   saveProgress(); /* クリアと星の記録を端末に残す（表紙の合計表示にも使う） */
   /* 絵はがきが完成したり町に新しいものが増えたら、クリア画面で
@@ -5632,6 +6171,11 @@ function doClear() {
     var newTown = newlyGrownTown(clearsBefore, clearTotal());
     if (newTown.length > 0) celebrate.push("町に「" + newTown.join("」「") +
       "」が増えたよ！表紙の「町のようす」で見られるよ");
+    var newSkins = unlockedSkinIds().filter(function (id) {
+      return skinsBefore.indexOf(id) < 0;
+    }).map(function (id) { return skinById(id).name; });
+    if (newSkins.length > 0) celebrate.push("新しいスキン「" +
+      newSkins.join("」「") + "」が集まったよ！表紙の「きせかえ」で着せ替えできるよ");
   }
   if (celebrate.length > 0) {
     el.clearPostcardText.innerHTML = celebrate.join("<br>");
@@ -5641,6 +6185,7 @@ function doClear() {
   }
   updatePostcardBadge();
   updateTownBadge();
+  updateSkinBadge();
   /* はいたつ手帳に今日の印。検証用フックの実行では付けない */
   if (logSuppressed) {
     el.clearDaily.classList.remove("show");
@@ -6257,7 +6802,7 @@ function loadProgress() {
    表紙の絵は盤面と同じ水彩素材を流用する（単一HTML書き出しで
    画像が二重に埋め込まれないよう、パス文字列は増やさない） */
 el.coverBg.src = IMG_SRC.background;
-el.coverSquirrel.src = IMG_SRC.squirrelJump;
+applySkinToDom(); /* 表紙のリスと「きせかえ」チップは今のスキンで */
 el.coverAcorn.src = IMG_SRC.acorn;
 el.coverPost.src = IMG_SRC.postbox;
 /* スタンプ・絵文字リンクの小さなアイコンも同じ素材を流用する */
@@ -6306,12 +6851,14 @@ function updateCover() {
   }
   updatePostcardBadge(); /* 未確認の完成があれば「絵はがき」ボタンに印 */
   updateTownBadge(); /* 未確認の新しい要素があれば「町のようす」チップに印 */
+  checkSeasonSkins(); /* 季節が変わっていたら季節スキンを解放する */
+  applySkinToDom(); /* スキンの入口チップと表紙のリスを最新に */
 }
 /* 表紙表示中は後ろのゲーム側へフォーカスやタップが回らないようにする
    （あそびかたの案内だけは表紙の上に出るので対象外） */
 function setGameInert(on) {
   document.querySelectorAll(
-    ".wrap > :not(.cover-overlay):not(.guide-overlay):not(.menu-overlay):not(.notebook-overlay):not(.postcard-overlay):not(.town-overlay)"
+    ".wrap > :not(.cover-overlay):not(.guide-overlay):not(.menu-overlay):not(.notebook-overlay):not(.postcard-overlay):not(.town-overlay):not(.skin-overlay)"
   ).forEach(function (node) { node.inert = !!on; });
 }
 function enterGame() {
@@ -6417,6 +6964,18 @@ el.postcardOverlay.addEventListener("pointerdown", function (ev) {
   ev.stopPropagation();
   if (ev.target === el.postcardOverlay) closePostcards();
 });
+el.coverSkinBtn.addEventListener("click", function (ev) {
+  ev.currentTarget.blur();
+  showSkins(); /* きせかえは表紙の上に出て、閉じると表紙に戻る */
+});
+el.skinCloseBtn.addEventListener("click", function (ev) {
+  ev.currentTarget.blur();
+  closeSkins();
+});
+el.skinOverlay.addEventListener("pointerdown", function (ev) {
+  ev.stopPropagation();
+  if (ev.target === el.skinOverlay) closeSkins();
+});
 el.coverTownBtn.addEventListener("click", function (ev) {
   ev.currentTarget.blur();
   showTown(); /* 町のようすは表紙の上に出て、閉じると表紙に戻る */
@@ -6451,6 +7010,10 @@ function onLandMqChange(ev) {
 if (landMq.addEventListener) landMq.addEventListener("change", onLandMqChange);
 else if (landMq.addListener) landMq.addListener(onLandMqChange);
 window.addEventListener("keydown", function (ev) {
+  if (skinOpen) {
+    if (ev.key === "Escape") closeSkins();
+    return;
+  }
   if (townOpen) {
     if (ev.key === "Escape") closeTown();
     return;
@@ -6985,7 +7548,7 @@ function drawWalkerAt(x, feetY, dir, time, idle) {
   } else {
     ellipse(0, -34, 24, 30, "#e09a55", 3.4);
     circle(2, -66, 20, "#e09a55", 3.4);
-    ctx.fillStyle = "#4a7fb5"; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.fillStyle = skinHatCss(); ctx.strokeStyle = INK; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(-16, -76); ctx.quadraticCurveTo(2, -92, 20, -76); ctx.lineTo(20, -70); ctx.lineTo(-16, -70); ctx.closePath();
     ctx.fill(); ctx.stroke();
     circle(8, -68, 3.2, INK);
@@ -7530,7 +8093,7 @@ function drawItem(it, time, opts) {
     circle(10.2, -28.2, 1.2, "#fffdf4");
     ellipse(2, -16, 6, 4, "rgba(242,140,160,0.6)");
     /* 郵便帽子 */
-    ctx.fillStyle = "#4a7fb5"; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.fillStyle = skinHatCss(); ctx.strokeStyle = INK; ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(-17, -36); ctx.quadraticCurveTo(4, -52, 25, -36); ctx.lineTo(25, -31); ctx.lineTo(-17, -31);
     ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -8218,6 +8781,17 @@ window.__postGame = {
              unseen: postcardUnseenCount(),
              newly: function (before, after) { return newlyCompletedPostcards(before, after); } };
   },
+  skinInfo: function () {
+    return { selected: currentSkinId(),
+             unlocked: unlockedSkinIds(),
+             unseen: skinUnseenIds(),
+             summer: !!skinState.summer, winter: !!skinState.winter,
+             skins: SKINS.map(function (sk) {
+               return { id: sk.id, name: sk.name, cond: sk.cond,
+                        unlocked: skinUnlocked(sk),
+                        progress: skinProgressText(sk) };
+             }) };
+  },
   townInfo: function () {
     var clears = clearTotal();
     var items = townList(clears);
@@ -8271,6 +8845,16 @@ window.__postGame = {
 
 loadProgress(); /* 前回の続き（モード・面・クリア記録）を読み込む */
 loadPrankStamps(); /* いたずらスタンプの記録は別キーから読み込む */
+loadSkinState(); /* スキンの選択・季節解放・確認済み（既存記録で解放判定） */
+applySkinToDom();
+/* リスの画像が届いたら、色替え済みの表紙・チップ・トレイに差し替える */
+["squirrel", "squirrelCatch", "squirrelJump"].forEach(function (key) {
+  if (!imgReady(key)) IMG[key].addEventListener("load", function () {
+    applySkinToDom();
+    updateTray();
+    if (skinOpen) renderSkins();
+  });
+});
 loadCachedExtStages(); /* キャッシュの外部面を先に使ってすぐ遊べるようにする */
 logEvent("visit"); /* 表紙を開いた時点で visit。面の open はゲーム開始時に送る */
 loadStage(Math.min(idxByMode[gameMode], stageList().length - 1), true);
