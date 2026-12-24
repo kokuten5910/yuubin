@@ -129,6 +129,8 @@
     border: 4px solid #6b4f36; border-radius: 22px 26px 21px 28px / 26px 21px 28px 22px;
     box-shadow: 5px 7px 0 rgba(107,79,54,.45), inset 0 0 0 2px rgba(255,253,244,.6);
     background: #fff6df; touch-action: none;
+    /* 長押しでブラウザのメニュー（画像保存など）が出ないようにする */
+    -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
   }
   .toast {
     position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px);
@@ -295,6 +297,10 @@
     padding: 4px 10px; font-weight: 900; font-size: 13px; line-height: 1.3; flex: 0 1 auto;
   }
   .sel-bar button { white-space: nowrap; }
+  /* 配置の「1つ戻す／1つ進める」。細かい調整で行き来できるよう常時出す。
+     狭い列では2つで1段になるよう、各レイアウトで flex-basis を付ける */
+  #undoBtn, #redoBtn { white-space: nowrap; }
+  .hist-row { display: flex; gap: 8px; }
   .tray {
     width: 100%; max-width: 900px; border: 3px solid #6b4f36;
     border-radius: 20px 24px 19px 26px / 24px 19px 26px 20px;
@@ -317,6 +323,7 @@
     border: 2.5px solid #6b4f36; border-radius: 16px 20px 15px 22px / 20px 15px 22px 16px;
     box-shadow: 2.5px 3px 0 rgba(107,79,54,.7); padding: 6px 8px 5px; text-align: center;
     width: 116px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
     position: relative;
   }
   .tray-card:active { cursor: grabbing; }
@@ -372,6 +379,8 @@
     .controls { grid-column: 2; grid-row: 2; }
     #startBtn { flex: 1 1 100%; }
     .controls button { flex: 1; }
+    .hist-row { flex: 1 1 100%; }
+    .hist-row button { flex: 1; }
     #selName { flex: 1; }
     .tutorial { grid-column: 2; grid-row: 3; }
     .tray { grid-column: 2; grid-row: 4; }
@@ -429,6 +438,8 @@
     .controls { grid-column: 2; grid-row: 2; flex-wrap: wrap; gap: 6px; max-width: none; }
     #startBtn { flex: 1 1 100%; font-size: 15.5px; padding: 7px 6px; }
     .controls button { flex: 1; padding: 6px 4px; font-size: 13px; min-height: 34px; white-space: nowrap; }
+    .hist-row { flex: 1 1 100%; }
+    .hist-row button { flex: 1; }
     #selName { display: flex; flex: 1 1 100%; font-size: 12px; padding: 4px 6px; }
     .tray {
       grid-column: 2; grid-row: 3; max-width: none; min-height: 0; height: 100%;
@@ -457,9 +468,11 @@
     .stage-title { font-size: 17px; }
     .pill { min-height: 34px; padding: 2px 12px; }
     .tutorial { font-size: 13.5px; padding: 7px 11px; }
-    .controls { flex-wrap: nowrap; }
+    .controls { flex-wrap: wrap; }
     #startBtn { flex: 1; font-size: 17px; padding: 9px 6px; white-space: nowrap; }
     .controls button { padding: 8px 10px; font-size: 14px; white-space: nowrap; }
+    .hist-row { flex: 1 1 100%; }
+    .hist-row button { flex: 1; }
     .controls.has-sel { gap: 6px; }
     .controls.has-sel #startBtn { font-size: 15px; padding: 9px 4px; }
     .controls.has-sel button { padding: 8px 9px; }
@@ -556,6 +569,8 @@
   }
   body.force-land #startBtn { flex: 1 1 100%; font-size: 15.5px; padding: 7px 6px; }
   body.force-land .controls button { flex: 1; padding: 6px 4px; font-size: 13px; min-height: 34px; white-space: nowrap; }
+  body.force-land .hist-row { flex: 1 1 100%; }
+  body.force-land .hist-row button { flex: 1; }
   body.force-land #selName { display: flex; flex: 1 1 100%; font-size: 12px; padding: 4px 6px; }
   body.force-land .tray {
     grid-column: 2; grid-row: 3; max-width: none; min-height: 0; height: 100%;
@@ -1163,13 +1178,13 @@
   body.land-tight .head-btns { flex-wrap: nowrap; }
   body.land-tight .menu-label { display: inline; }
   body.land-tight .controls {
-    top: 92px; height: 126px; padding: 6px; align-content: start;
+    top: 92px; height: 172px; padding: 6px; align-content: start;
     background: rgba(255,248,234,.95); border: 2.5px solid #6b4f36;
     border-radius: 16px 20px 15px 22px / 20px 15px 22px 16px;
     box-shadow: 3px 3px 0 rgba(107,79,54,.5);
   }
   body.land-tight .tray {
-    top: 224px; bottom: 4px; height: auto;
+    top: 270px; bottom: 4px; height: auto;
   }
   body.land-tight .tray-card { width: 74px; }
   body.land-tight.panel-closed header,
@@ -1614,6 +1629,10 @@
       <span id="selName"></span>
       <button id="rotateBtn">回す</button>
       <button id="returnBtn">戻す</button>
+    </div>
+    <div class="hist-row">
+      <button id="undoBtn" aria-label="配置を1つ戻す" title="配置を1つ戻す">↩ 1つ戻す</button>
+      <button id="redoBtn" aria-label="配置を1つ進める" title="配置を1つ進める">1つ進める ↪</button>
     </div>
   </div>
   <div class="toast" id="toast" role="status"></div>
@@ -2940,6 +2959,7 @@ var idxByMode = { acorn: 0, walk: 0 };
 var coverOpen = true; /* 表紙（トップページ）を表示中か。開いた直後は表紙から */
 var pendingOpenLog = false; /* 表紙の後ろで開いた面の open 記録は、ゲーム開始時に送る */
 var placedCache = {};
+var historyCache = {}; /* 面ごとの配置履歴 {undo:[], redo:[]}（1つ戻す／1つ進める用） */
 var mode = "edit"; /* edit / play / fail / clear */
 var placed = [];   /* {id,type,x,y,angle,pairId,squash} */
 var nextId = 1;
@@ -2973,10 +2993,11 @@ var prankStamps = {
 var lastFailPrank = null; /* 直近の失敗がいたずら判定だったか（"fall"/"water"） */
 var lastFailPrankNear = false; /* 条件に近い失敗で、いたずらのヒントを出したか */
 var prankWaterHintShown = false; /* おさんぽの川落ちヒントは1回の訪問で1度だけ（うるさくしない） */
-/* 内蔵面のうち、いたずらスタンプを達成できる面（探索で確認済み） */
+/* 内蔵面のうち、いたずらスタンプを達成できる面（探索で確認済み。
+   どんぐり2面・9面は探索では見つからなかったが、実プレイで達成を確認） */
 var PRANK_BUILTIN_TARGETS = {
   /* どんぐり内蔵18面: 切手2つ＋水落ちができた面だけ true */
-  acorn: [true, false, true, false, false, false, true, true, false, true,
+  acorn: [true, true, true, false, false, false, true, true, true, true,
           false, true, true, true, false, true, false, true],
   /* おさんぽ内蔵16面: 水に落とさず落下ダメージが出せた面だけ true */
   walk: [false, false, true, false, true, false, false, true,
@@ -2985,14 +3006,21 @@ var PRANK_BUILTIN_TARGETS = {
 /* 既存の外部面のうち、探索で達成できなかった面のキー（prankStageKey）。
    面の形が変わればキーも変わるので、直された面は自動で対象に戻る。
    おさんぽ17面「カメさんの帰り道」・20面「カエルからしゃぼん玉へ」・
-   21面「ちょうちょと吊り橋の道」が対象外（どんぐり外部面は、水のない
+   21面「ちょうちょと吊り橋の道」・24面「ハチとベルトの上の道」・
+   29面「ベルトを乗り継いで」が対象外（階段が1個だけの面は、足場へ
+   上がって階段を重ねても落差が235pxに届かないことが多い。24面は
+   最大214pxほど、29面はベルト2個と階段を全部つないでも最大220px
+   ほどだった。下の判定でもこの5面は対象外になるが、判定を緩めた
+   ときに復活しないよう明示しておく。どんぐり外部面は、水のない
    19面「モグラのしゃぼん玉便」だけが判定で対象外になる） */
 var PRANK_EXT_EXCLUDED = {
   acorn: {},
   walk: {
     "[[[-20,540,530,80,\"ground\"],[700,540,150,80,\"ground\"],[695,430,130,14,\"platform\"]],[510,568,390],[[\"turtle\",1],[\"signpost\",1],[\"stairs\",1]],[[610,455],[760,470]],[70,540],[750,430]]": true,
     "[[[-20,540,380,80,\"ground\"],[650,540,150,80,\"ground\"],[800,380,120,240,\"cliff\"]],[360,568,290],[[\"frog\",1],[\"bubble\",1]],[[510,240],[645,365]],[70,540],[855,380]]": true,
-    "[[[-20,540,400,80,\"ground\"],[40,456,300,14,\"platform\"],[560,456,340,14,\"platform\"]],[380,568,520],[[\"stairs\",1],[\"butterfly\",1],[\"bridge\",1]],[[150,378],[450,390]],[218,540],[820,456]]": true
+    "[[[-20,540,400,80,\"ground\"],[40,456,300,14,\"platform\"],[560,456,340,14,\"platform\"]],[380,568,520],[[\"stairs\",1],[\"butterfly\",1],[\"bridge\",1]],[[150,378],[450,390]],[218,540],[820,456]]": true,
+    "[[[-20,540,400,80,\"ground\"],[-20,456,340,14,\"platform\"],[460,456,460,14,\"platform\"]],[380,568,520],[[\"beenest\",1],[\"stairs\",1],[\"conveyor\",1]],[[80,414],[410,414]],[300,540],[820,456]]": true,
+    "[[[-20,540,300,80,\"ground\"],[480,540,180,80,\"ground\"],[540,456,140,16,\"platform\"],[830,420,90,200,\"cliff\"]],[280,568,550],[[\"conveyor\",2],[\"stairs\",1]],[[365,470],[755,390]],[70,540],[875,420]]": true
   }
 };
 function prankStageKey(s) {
@@ -3012,26 +3040,45 @@ function prankExtEligible(mk, s) {
     return !!(s.water && s.stars && s.stars.length >= 2);
   }
   /* おさんぽ: 落差235px超の落下が起こりうるかを見積もる。
-     地形の落差に、道具で登れる高さの目安を足して判定する */
+     以前は地形の落差と道具の登高を単純に足していたが、高い足場へ
+     上がるのに道具を使い切る面（階段1個＋ベルトなど）では二重に
+     数えてしまい、実際は届かない面まで対象になっていた。今は
+     「道具をつないで登れる高さ」「スタート地点の高さ＋道具」
+     「浮かせる道具＋足場道具」のどれかで235pxを超えるかを見る。
+     登高の目安は段差を上がれる46px込みの実測寄りの値（階段は
+     46+84、ベルトは平らなので46、傾けた吊り橋・歯車は89、
+     傾けたひつじの背中は坂になって170、枯れ枝は152、カメは52、
+     シーソーは70、カエルは跳び出し位置が少し上がるだけの28）。
+     しゃぼん玉・たんぽぽ・カエルは、それ自体では落下ダメージに
+     ならない（受け止め扱い／落下の起点が跳ぶ前になる）が、高く
+     置いた足場道具の上に降ろせば、そこから落ちて達成できる。
+     判定を外れた面でも、もし達成できたらスタンプは付き分母にも
+     入るので、ここは「届かない面を対象にしない」側に寄せる */
   if (!s.terrain.length) return false;
   var high = s.start.y, low = -Infinity;
   s.terrain.forEach(function (r) {
     if (r.y < high) high = r.y;
     if (r.y > low) low = r.y;
   });
-  var climb = 0;
+  var climb = 0, hasSurface = false, lift = 0;
+  var climbOf = { stairs: 130, conveyor: 46, bridge: 89, gear: 89,
+                  sheep: 170, drybranch: 152, turtle: 52, seesaw: 70,
+                  frog: 28 };
   s.items.forEach(function (d) {
-    if (d.type === "stairs") climb += 130 * d.count;
-    else if (d.type === "frog" || d.type === "bubble" || d.type === "dandelion")
-      climb += 260 * d.count;
-    else if (d.type === "gear") climb += 140 * d.count;
-    else if (d.type === "bridge" || d.type === "conveyor" ||
-             d.type === "seesaw" || d.type === "drybranch" ||
-             d.type === "turtle" || d.type === "butterfly" ||
-             d.type === "beenest" || d.type === "sheep" || d.type === "branch")
-      climb += 90 * d.count;
+    if (climbOf[d.type]) climb += climbOf[d.type] * d.count;
+    if (d.type === "stairs" || d.type === "conveyor" ||
+        d.type === "bridge" || d.type === "gear" ||
+        d.type === "sheep" || d.type === "drybranch" ||
+        d.type === "turtle" || d.type === "seesaw") hasSurface = true;
+    if (d.type === "bubble") lift = Math.max(lift, 250);
+    else if (d.type === "dandelion") lift = Math.max(lift, 280);
+    else if (d.type === "frog") lift = Math.max(lift, 240);
   });
-  return (low - high) + climb > 235;
+  if (climb > 235) return true; /* 道具をつないで登って落ちられる */
+  if ((low - s.start.y) + climb > 235) return true; /* 高い所から始まる */
+  if (hasSurface && lift > 235) return true; /* 浮かんで高い足場へ降りる */
+  /* 高い地形へ浮かせる道具で届いて、そこから落ちられる */
+  return (low - high) > 235 && lift >= (low - high) - 46;
 }
 function prankStageEligible(mk, i) {
   var list = mk === "walk" ? WALK_STAGES : STAGES;
@@ -3103,6 +3150,8 @@ var switchOn = false, bridgeT = 0, peckT = 0;
 var runSteps = 0, stopSteps = 0;
 var phaseClock = 0; /* ちょうちょ・しゃぼん玉の揺れ用（配置中も進む） */
 var dragState = null; /* {kind:'placed'|'new', item, dx,dy, startX,startY, moved, origX,origY, valid} */
+var lastCanvasPointerType = ""; /* 直近に盤面を押した入力の種類。長押し（touch）と
+                                   右クリック（mouse）を contextmenu で見分けるため */
 var toastTimer = null;
 
 function stageList() { return gameMode === "walk" ? WALK_STAGES : STAGES; }
@@ -3343,6 +3392,12 @@ function applyExtStages(list, opts) {
       var parts = k.split(":");
       if (parts[0] === mk && Number(parts[1]) >= BUILTIN_STAGE_COUNTS[mk]) {
         delete placedCache[k];
+      }
+    });
+    Object.keys(historyCache).forEach(function (k) {
+      var parts = k.split(":");
+      if (parts[0] === mk && Number(parts[1]) >= BUILTIN_STAGE_COUNTS[mk]) {
+        delete historyCache[k];
       }
     });
     if (idxByMode[mk] >= arr.length) idxByMode[mk] = arr.length - 1;
@@ -4692,6 +4747,7 @@ function remainingCount(type) {
 /* ================= 回転 ================= */
 function rotateItem(it) {
   var old = it.angle;
+  var prev = snapshotPlaced();
   if (it.type === "branch") { it.angle += 15; if (it.angle > 60) it.angle = -60; }
   else if (it.type === "frog" || it.type === "sheep") { it.angle += 15; if (it.angle > 45) it.angle = -45; }
   else if (it.type === "dandelion") { it.angle += 15; if (it.angle > 30) it.angle = -30; }
@@ -4715,7 +4771,12 @@ function rotateItem(it) {
     var list3 = [0, 12, -12];
     var k = list3.indexOf(it.angle); it.angle = list3[(k + 1) % list3.length];
   }
-  if (!isValidPlacement(it)) { it.angle = old; toast("そこでは回せないよ"); SND.invalid(); return false; }
+  if (!isValidPlacement(it)) {
+    it.angle = old;
+    if (it.type === "seesaw") it.tilt = seesawRestTilt(it);
+    toast("そこでは回せないよ"); SND.invalid(); return false;
+  }
+  recordHistory(prev);
   SND.rotate();
   return true;
 }
@@ -5795,7 +5856,7 @@ function recordTrail() {
 
 /* ================= ゲーム進行 ================= */
 var el = {};
-["stageNo","stageName","tutorial","stagePills","startBtn","hintBtn","clearPlaceBtn","controls","selBar","selName",
+["stageNo","stageName","tutorial","stagePills","startBtn","hintBtn","clearPlaceBtn","undoBtn","redoBtn","controls","selBar","selName",
  "trayItems","tray","toast","failBanner","failReason","clearOverlay","clearStars","clearNote","soundBtn","landBtn","fsBtn","panelBtn",
  "modeAcorn","modeWalk","howto","menuBtn","menuOverlay","menuCloseBtn","menuPrevBtn","menuNextBtn",
  "menuCur","menuModeAcorn","menuModeWalk","menuStages","menuHowto","menuTutorial","menuGuideBtn","menuCoverBtn",
@@ -5906,6 +5967,64 @@ el.guideOverlay.addEventListener("pointerdown", function (ev) {
   ev.stopPropagation();
   if (ev.target === el.guideOverlay) closeGuide();
 });
+/* 配置の「1つ戻す／1つ進める」: 操作前の配置（道具の種類・場所・
+   向きと選択中）を面ごとに積んでおく。置く・移動・回転・トレイに
+   戻す・全部しまうのどれも1手として戻せて、戻したあと新しい操作を
+   すると「進める」側は消える。面を移っても面ごとの履歴は残る */
+function snapshotPlaced() {
+  return {
+    items: placed.map(function (it) {
+      return { id: it.id, type: it.type, x: it.x, y: it.y, angle: it.angle, pairId: it.pairId };
+    }),
+    selectedId: selectedId
+  };
+}
+function stageHistory() {
+  var key = gameMode + ":" + stageIdx;
+  if (!historyCache[key]) historyCache[key] = { undo: [], redo: [] };
+  return historyCache[key];
+}
+function recordHistory(prev) {
+  if (!prev || mode !== "edit") return;
+  if (JSON.stringify(prev.items) === JSON.stringify(snapshotPlaced().items)) return;
+  var h = stageHistory();
+  h.undo.push(prev);
+  if (h.undo.length > 100) h.undo.shift();
+  h.redo.length = 0;
+  updateControls();
+}
+function restorePlaced(snap) {
+  placed = snap.items.map(function (s) {
+    var it = makeItem(s.type, s.x, s.y);
+    it.id = s.id; it.angle = s.angle; it.pairId = s.pairId;
+    if (it.type === "seesaw") it.tilt = seesawRestTilt(it);
+    if (it.type === "turtle") { it.tx = s.x; it.tdir = s.angle === 180 ? -1 : 1; it.tvx = 0; }
+    if (it.id >= nextId) nextId = it.id + 1;
+    return it;
+  });
+  selectedId = snap.selectedId;
+  if (!selectedItem()) selectedId = null;
+  cachePlaced();
+  updateTray(); updateControls(); updateSelBar();
+}
+function undoPlaced() {
+  if (mode !== "edit") return;
+  var h = stageHistory();
+  if (!h.undo.length) return;
+  ensureAudio();
+  h.redo.push(snapshotPlaced());
+  restorePlaced(h.undo.pop());
+  SND.pickup();
+}
+function redoPlaced() {
+  if (mode !== "edit") return;
+  var h = stageHistory();
+  if (!h.redo.length) return;
+  ensureAudio();
+  h.undo.push(snapshotPlaced());
+  restorePlaced(h.redo.pop());
+  SND.place();
+}
 function cachePlaced() {
   placedCache[gameMode + ":" + stageIdx] = placed;
 }
@@ -5922,6 +6041,7 @@ function loadStage(idx, keepPlaced) {
   mode = "edit";
   hideToolPop();
   placed = keepPlaced ? (placedCache[gameMode + ":" + idx] || []) : [];
+  if (!keepPlaced) delete historyCache[gameMode + ":" + idx]; /* 配置を空で開き直したら履歴も空に */
   selectedId = null; prevTrail = []; particles = [];
   resetRun();
   el.stageNo.textContent = (idx + 1) + "面";
@@ -5996,6 +6116,8 @@ function updateTray() {
       '<div class="ds">' + ITEM_INFO[def.type].desc + "</div>" +
       '<div class="cnt">×' + rem + "</div>";
     card.addEventListener("pointerdown", function (ev) { onTrayPointerDown(ev, def.type); });
+    /* 長押し・右クリックでブラウザのメニューを出さない */
+    card.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
     card.addEventListener("keydown", function (ev) {
       if (ev.key === "Enter" || ev.key === " ") {
         ev.preventDefault();
@@ -6022,6 +6144,9 @@ function updateControls() {
     el.startBtn.disabled = mode === "clear";
     el.clearPlaceBtn.disabled = true;
   }
+  var hist = stageHistory();
+  el.undoBtn.disabled = mode !== "edit" || hist.undo.length === 0;
+  el.redoBtn.disabled = mode !== "edit" || hist.redo.length === 0;
   el.hintBtn.classList.toggle("on", showHint);
   el.hintBtn.setAttribute("aria-pressed", showHint ? "true" : "false");
 }
@@ -6292,6 +6417,7 @@ function findFreeSpot(type) {
   return null;
 }
 function placeFromTray(type, x, y) {
+  var prev = snapshotPlaced();
   if (type === "mole") {
     var pairId = nextId;
     var a = makeItem("mole", x, y); a.pairId = pairId;
@@ -6311,6 +6437,7 @@ function placeFromTray(type, x, y) {
     }
     placed.push(b);
     selectedId = a.id;
+    recordHistory(prev);
     toast("モグラの穴が2つ出たよ。もう1つも好きな場所へ！");
     return a;
   }
@@ -6318,25 +6445,31 @@ function placeFromTray(type, x, y) {
   if (!isValidPlacement(it)) return null;
   placed.push(it);
   selectedId = it.id;
+  recordHistory(prev);
   return it;
 }
 function returnToTray(it) {
+  var prev = snapshotPlaced();
   if (it.type === "mole") placed = placed.filter(function (o) { return o.pairId !== it.pairId; });
   else placed = placed.filter(function (o) { return o.id !== it.id; });
   if (selectedId === it.id) selectedId = null;
+  recordHistory(prev);
   SND.pickup();
   updateTray(); updateControls(); updateSelBar();
 }
 function onTrayPointerDown(ev, type) {
+  if (ev.pointerType === "mouse" && ev.button !== 0) return; /* 右クリックでは掴まない */
   ensureAudio();
   ev.preventDefault();
   /* タップは説明ポップ、ドラッグは配置。残りが0でも配達中でも
      タップで説明だけは見られるようにする */
   dragState = { kind: "new", type: type, x: 0, y: 0, moved: false,
                 canPlace: mode === "edit" && remainingCount(type) > 0,
-                startClientX: ev.clientX, startClientY: ev.clientY, valid: false, ghost: null };
+                startClientX: ev.clientX, startClientY: ev.clientY, valid: false, ghost: null,
+                pointerType: ev.pointerType || "", startTime: ev.timeStamp };
   window.addEventListener("pointermove", onWindowMove);
   window.addEventListener("pointerup", onWindowUp);
+  window.addEventListener("pointercancel", onWindowCancel);
 }
 function onWindowMove(ev) {
   if (!dragState) return;
@@ -6368,6 +6501,7 @@ function isOverTray(ev) {
 function onWindowUp(ev) {
   window.removeEventListener("pointermove", onWindowMove);
   window.removeEventListener("pointerup", onWindowUp);
+  window.removeEventListener("pointercancel", onWindowCancel);
   if (!dragState) return;
   var ds = dragState; dragState = null;
   if (ds.kind === "new") {
@@ -6380,22 +6514,42 @@ function onWindowUp(ev) {
     updateTray(); updateControls(); updateSelBar();
   } else if (ds.kind === "placed") {
     var it = ds.item;
-    if (ds.overTray && ds.moved) { returnToTray(it); return; }
-    if (!ds.moved) { /* タップ: 回転 */
+    if (ds.overTray && ds.moved) {
+      /* 戻す前の場所を履歴に残すため、掴む前の場所に戻してからしまう */
+      it.x = ds.origX; it.y = ds.origY;
+      returnToTray(it); return;
+    }
+    if (!ds.moved) { /* タップ: 回転。長押し（0.5秒以上）のまま離したときは
+                        回さず、選んだままにする（考えながら押さえていても
+                        意図せず向きが変わらないように） */
       it.x = ds.origX; it.y = ds.origY;
       selectedId = it.id;
-      rotateItem(it);
+      if (ev.timeStamp - ds.startTime < 500) rotateItem(it);
     } else if (!ds.valid) {
       it.x = ds.origX; it.y = ds.origY;
       toast("そこには置けないよ"); SND.invalid();
     } else {
       selectedId = it.id;
+      recordHistory(ds.prevSnap);
       SND.place();
     }
     updateTray(); updateControls(); updateSelBar();
   }
 }
+/* ブラウザ側で操作が途切れたとき（長押しのジェスチャ判定など）は、
+   回転もトレイ戻しもせず、掴む前の場所に戻して終わる */
+function onWindowCancel() {
+  window.removeEventListener("pointermove", onWindowMove);
+  window.removeEventListener("pointerup", onWindowUp);
+  window.removeEventListener("pointercancel", onWindowCancel);
+  if (!dragState) return;
+  var ds = dragState; dragState = null;
+  if (ds.kind === "placed") { ds.item.x = ds.origX; ds.item.y = ds.origY; }
+  updateTray(); updateControls(); updateSelBar();
+}
 canvas.addEventListener("pointerdown", function (ev) {
+  lastCanvasPointerType = ev.pointerType || "";
+  if (ev.pointerType === "mouse" && ev.button !== 0) return; /* 右クリックは contextmenu 側で処理 */
   ensureAudio();
   if (mode !== "edit") return;
   var p = canvasPos(ev);
@@ -6405,9 +6559,12 @@ canvas.addEventListener("pointerdown", function (ev) {
     selectedId = it.id;
     dragState = { kind: "placed", item: it, dx: p.x - it.x, dy: p.y - it.y,
                   origX: it.x, origY: it.y, moved: false, valid: true, overTray: false,
-                  startClientX: ev.clientX, startClientY: ev.clientY };
+                  prevSnap: snapshotPlaced(),
+                  startClientX: ev.clientX, startClientY: ev.clientY,
+                  pointerType: ev.pointerType || "", startTime: ev.timeStamp };
     window.addEventListener("pointermove", onWindowMove);
     window.addEventListener("pointerup", onWindowUp);
+    window.addEventListener("pointercancel", onWindowCancel);
     updateSelBar();
   } else {
     selectedId = null; updateSelBar();
@@ -6420,7 +6577,11 @@ canvas.addEventListener("dblclick", function (ev) {
 });
 canvas.addEventListener("contextmenu", function (ev) {
   ev.preventDefault();
-  if (mode !== "edit") return;
+  /* スマホの長押しでも contextmenu が飛んでくるので、トレイに戻すのは
+     マウスの右クリックのときだけにする。長押しでは何も起きない
+     （そのまま指を動かせばドラッグも続けられる）。
+     戻したいときは「戻す」ボタン、トレイへドラッグ、ダブルタップで */
+  if (mode !== "edit" || lastCanvasPointerType !== "mouse") return;
   var it = hitItem(canvasPos(ev));
   if (it) returnToTray(it);
 });
@@ -6450,10 +6611,14 @@ el.hintBtn.addEventListener("click", function () {
 });
 el.clearPlaceBtn.addEventListener("click", function () {
   if (mode !== "edit") return;
+  var prev = snapshotPlaced();
   placed = []; selectedId = null;
+  recordHistory(prev);
   SND.pickup();
   updateTray(); updateControls(); updateSelBar();
 });
+el.undoBtn.addEventListener("click", undoPlaced);
+el.redoBtn.addEventListener("click", redoPlaced);
 document.getElementById("rotateBtn").addEventListener("click", function () {
   var it = selectedItem(); if (it) rotateItem(it);
 });
@@ -7038,7 +7203,13 @@ window.addEventListener("keydown", function (ev) {
     return;
   }
   if (coverOpen) return; /* 表紙のボタンは通常のキー操作で押せる */
-  if (ev.key === " " || ev.key === "Enter") {
+  if ((ev.ctrlKey || ev.metaKey) && (ev.key === "z" || ev.key === "Z") && mode === "edit") {
+    ev.preventDefault();
+    if (ev.shiftKey) redoPlaced(); else undoPlaced();
+  } else if ((ev.ctrlKey || ev.metaKey) && (ev.key === "y" || ev.key === "Y") && mode === "edit") {
+    ev.preventDefault();
+    redoPlaced();
+  } else if (ev.key === " " || ev.key === "Enter") {
     if (mode === "edit") { ev.preventDefault(); startPlay(); }
     else if (mode === "play" || mode === "fail") { ev.preventDefault(); backToEdit(); }
   } else if ((ev.key === "r" || ev.key === "R") && mode === "edit") {
